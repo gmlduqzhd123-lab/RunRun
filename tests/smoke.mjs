@@ -62,6 +62,14 @@ for (const width of [390, 1280]) {
   if (raceCheck.clippedBtn) problems.push(`${width}px: 경기 HUD 버튼이 화면 밖으로 잘림`);
   if (width === 390 && !raceCheck.liveCollapsed) problems.push('390px: 모바일에서 실시간 순위표가 기본 접힘 상태가 아님');
 
+  // 볼륨 팝오버 열기/닫기 점검 (화면 밖 잘림 없음)
+  await page.click('#volBtn');
+  const volBox = await page.locator('#volPop.show').boundingBox();
+  if (!volBox || volBox.x < 0 || volBox.x + volBox.width > width + 1) {
+    problems.push(`${width}px: 볼륨 팝오버가 화면 밖으로 벗어남`);
+  }
+  await page.click('#volBtn');
+
   // 배속 3배 전환 후 일시정지/재개 점검
   await page.click('#speedBtn'); // 2x
   await page.click('#speedBtn'); // 3x
@@ -80,11 +88,21 @@ for (const width of [390, 1280]) {
     rows: document.querySelectorAll('#rankTable .ri').length,
     rerunVisible: getComputedStyle(document.querySelector('#rerunRemainingBtn')).display !== 'none',
     titleHasCustom: document.querySelector('#resultTitle')?.textContent.includes('테스트 추첨'),
+    photoShown: document.querySelector('#photoFinishBox')?.classList.contains('show'),
+    photoSrcOk: (document.querySelector('#photoFinishImg')?.getAttribute('src') || '').startsWith('data:image/jpeg'),
   }));
   if (resultCheck.overflow > 1) problems.push(`${width}px: 결과 화면이 옆으로 ${resultCheck.overflow}px 넘침`);
   if (resultCheck.rows !== 10) problems.push(`${width}px: 결과 순위 행 수 오류 (${resultCheck.rows})`);
   if (!resultCheck.rerunVisible) problems.push(`${width}px: 당첨자 제외 다시하기 버튼이 표시되지 않음`);
   if (!resultCheck.titleHasCustom) problems.push(`${width}px: 사용자 추첨 제목이 결과에 반영되지 않음`);
+  if (!resultCheck.photoShown || !resultCheck.photoSrcOk) problems.push(`${width}px: 1위 골인 순간 스냅샷이 표시되지 않음`);
+
+  // 크게 보기(발표 모드) 토글 점검
+  await page.click('#presentBtn');
+  const presentOn = await page.locator('#result.present').isVisible();
+  if (!presentOn) problems.push(`${width}px: 결과 크게 보기(발표 모드)가 활성화되지 않음`);
+  await page.click('#presentBtn');
+
   if (errors.length) problems.push(`${width}px: 화면 오류 ${errors.slice(0, 3).join(' | ')}`);
   await page.close();
 }

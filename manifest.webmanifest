@@ -2,7 +2,7 @@
   "id": "/RunRun/",
   "name": "달리기 뽑기",
   "short_name": "달리기 뽑기",
-  "description": "참가자 이름을 넣고 달리기 경주로 당첨자·순서를 뽑는 교실 추첨 도구",
+  "description": "참가자 이름을 넣고 달리기 경주로 당첨자·순서·꼴찌·모둠을 뽑는 교실 추첨 도구",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

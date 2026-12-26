@@ -125,12 +125,12 @@
 
   .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .mode {
-    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; flex: 1;
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; flex: 1;
     background: var(--panel2); padding: 4px; border-radius: 13px;
   }
   .mode .btn {
-    border: 0; background: transparent; color: var(--muted); font-size: 13.5px; font-weight: 600;
-    padding: 8px 4px; min-height: 36px; border-radius: 9px; cursor: pointer;
+    border: 0; background: transparent; color: var(--muted); font-size: 13px; font-weight: 600;
+    padding: 8px 2px; min-height: 36px; border-radius: 9px; cursor: pointer; white-space: nowrap;
     transition: background .16s, color .16s, box-shadow .16s;
   }
   .mode .btn:hover { color: var(--text); }
@@ -535,7 +535,7 @@
     position: relative; z-index: 3; box-shadow: 0 28px 70px rgba(15, 23, 42, .28);
   }
   .result-top-bar { display: flex; justify-content: flex-end; margin: -4px 0 4px; gap: 6px; }
-  #result h2 { margin: 0 0 6px; font-size: 28px; font-weight: 800; letter-spacing: -0.035em; color: var(--text); }
+  #result h2 { margin: 0 0 6px; font-size: 28px; font-weight: 800; letter-spacing: -0.035em; color: var(--text); word-break: keep-all; }
   .result-sub { color: var(--muted); font-size: 14px; margin: 0 0 16px; }
   #skipRevealBtn { margin: 0 auto 14px; display: none; }
 
@@ -642,6 +642,126 @@
   #result.present #historyBox,
   #result.present #exportBox { display: none !important; }
 
+  /* ---------- 자리뽑기 편집 시트 & 교실 좌석표 ---------- */
+  .seat-sheet-card { width: min(640px, 100%); }
+  .seat-dim-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .seat-dim-group { display: flex; align-items: center; gap: 8px; }
+  .seat-dim-group .field-label { margin: 0; font-size: 12.5px; }
+  .seat-status-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    padding: 8px 12px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line);
+    font-size: 12.5px; font-weight: 600; color: var(--text);
+  }
+  .seat-status-bar.warn { background: var(--danger-soft); border-color: #fecdd3; color: var(--danger); }
+  .seat-edit-tools { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .seat-select {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+    padding: 5px 10px; font-size: 12.5px; font-weight: 600; color: var(--text); min-height: 32px;
+    font-family: inherit;
+  }
+  .seat-board-wrap {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 16px;
+    padding: 12px; overflow-x: auto;
+  }
+  .chalkboard {
+    background: linear-gradient(180deg, #166534, #14532d); color: #f0fdf4;
+    border-radius: 10px; padding: 7px 14px; font-size: 12.5px; font-weight: 800;
+    letter-spacing: 0.06em; text-align: center; margin: 0 auto 12px; max-width: 300px;
+    border-bottom: 4px solid #b45309; box-shadow: 0 4px 12px rgba(20, 83, 45, .2);
+  }
+  .chalkboard.bottom { margin: 12px auto 0; border-bottom: 0; border-top: 4px solid #b45309; }
+  .seat-grid {
+    display: grid; gap: 6px; justify-content: center; align-items: stretch; margin: 0 auto;
+  }
+  .seat-cell {
+    position: relative; border: 1.5px solid var(--line-strong); background: var(--surface);
+    border-radius: 10px; padding: 7px 4px; min-height: 44px; min-width: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    cursor: pointer; transition: transform .1s, border-color .15s, background .15s, box-shadow .15s;
+    color: var(--text); text-align: center;
+  }
+  .seat-cell:hover { border-color: var(--ink); background: var(--panel2); }
+  .seat-cell.off {
+    background: transparent; border: 1.5px dashed var(--line-strong); color: var(--subtle);
+    opacity: .55;
+  }
+  .seat-cell.pinned { background: #fefce8; border-color: #facc15; }
+  .seat-cell.void { visibility: hidden; pointer-events: none; border: 0; background: none; }
+  .seat-cell .sc-coord { font-size: 10px; font-weight: 700; color: var(--subtle); line-height: 1.1; }
+  .seat-cell .sc-pin { font-size: 11px; font-weight: 800; color: #92400e; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .seat-aisle { width: 100%; min-height: 10px; pointer-events: none; }
+
+  .seat-rules-box {
+    border: 1px solid var(--line); border-radius: 14px; background: var(--panel); padding: 10px 12px;
+  }
+  .seat-rules-box summary {
+    cursor: pointer; font-size: 13px; font-weight: 700; color: var(--text);
+    display: flex; align-items: center; justify-content: space-between; list-style: none;
+  }
+  .seat-rules-box summary::-webkit-details-marker { display: none; }
+  .seat-rules-body { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+  .avoid-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .avoid-row select { flex: 1 1 110px; min-width: 0; }
+  .avoid-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .avoid-chip {
+    display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px 3px 10px;
+    border-radius: 999px; background: var(--surface); border: 1px solid var(--line);
+    font-size: 12px; font-weight: 700; color: var(--text);
+  }
+  .avoid-chip button { border: 0; background: none; color: var(--subtle); cursor: pointer; font-weight: 800; padding: 0 2px; }
+  .avoid-chip button:hover { color: var(--danger); }
+
+  /* 결과 화면: 교실 좌석표 & 드래프트 */
+  #seatResultWrap { display: none; margin: 0 auto 16px; text-align: left; }
+  #seatResultWrap.show { display: block; }
+  .seat-draft-bar {
+    display: none; flex-direction: column; gap: 8px; padding: 13px 16px; margin-bottom: 12px;
+    border-radius: 16px; background: linear-gradient(135deg, #0f172a, #1e3a8a); color: #fff;
+    box-shadow: 0 10px 26px rgba(15, 23, 42, .22);
+  }
+  .seat-draft-bar.show { display: flex; }
+  .seat-draft-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .seat-draft-who { font-size: 18px; font-weight: 800; letter-spacing: -0.025em; }
+  .seat-draft-who b { color: #fde047; }
+  .seat-draft-sub { font-size: 12.5px; color: rgba(255, 255, 255, .78); }
+  .seat-draft-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .seat-draft-actions .btn { background: rgba(255, 255, 255, .14); color: #fff; border-color: rgba(255, 255, 255, .24); min-height: 32px; padding: 4px 11px; font-size: 12px; }
+  .seat-draft-actions .btn:hover { background: rgba(255, 255, 255, .24); }
+  .seat-draft-actions .btn.cta { background: #fde047; color: #0f172a; border-color: #fde047; font-weight: 800; }
+
+  .seat-map-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .seat-map-hint { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .seat-map-btns { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+  .seat-desk {
+    position: relative; border: 1.5px solid var(--line-strong); background: var(--surface);
+    border-radius: 12px; padding: 8px 6px; min-height: 60px; min-width: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    cursor: pointer; transition: transform .12s, border-color .15s, background .15s, box-shadow .15s;
+    color: var(--text); text-align: center;
+  }
+  .seat-desk:hover { border-color: var(--sky); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(2, 132, 199, .14); }
+  .seat-desk.empty { background: var(--panel); border-style: dashed; color: var(--subtle); }
+  .seat-desk.draft-open { border-color: #38bdf8; background: #f0f9ff; border-style: dashed; }
+  .seat-desk.draft-open:hover { background: #e0f2fe; border-style: solid; border-color: #0284c7; }
+  .seat-desk.selected { border-color: #0284c7; background: #e0f2fe; box-shadow: 0 0 0 3px rgba(2, 132, 199, .26); }
+  .seat-desk.off, .seat-desk.void { visibility: hidden; pointer-events: none; border: 0; background: none; }
+  .seat-desk.pop { animation: seatPop .35s cubic-bezier(.2, 1.4, .4, 1) both; }
+  @keyframes seatPop { from { transform: scale(.72); opacity: .2; } to { transform: scale(1); opacity: 1; } }
+  .seat-desk .sd-loc { font-size: 10px; font-weight: 700; color: var(--subtle); line-height: 1; }
+  .seat-desk .sd-who { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; font-size: 14px; font-weight: 800; color: var(--text); letter-spacing: -0.02em; }
+  .seat-desk .sd-who .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .seat-desk .sd-rank { font-size: 10px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+  #result.seat-wide .card { width: min(940px, 100%); }
+  #result.present .seat-desk { min-height: 78px; padding: 10px 8px; border-radius: 14px; }
+  #result.present .seat-desk .sd-who { font-size: 19px; }
+  #result.present .seat-desk .sd-loc { font-size: 11px; }
+  #result.present .chalkboard { font-size: 16px; padding: 9px 18px; max-width: 420px; }
+  #result.instant .seat-desk.pop { animation: none !important; opacity: 1 !important; transform: none !important; }
+
   #toast {
     position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%) translateY(18px);
     background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 999px;
@@ -692,11 +812,11 @@
     *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   }
 </style>
-<meta name="description" content="참가자 이름을 넣고 달리기 경주로 당첨자·순서·꼴찌·모둠을 뽑는 교실 추첨 도구">
+<meta name="description" content="참가자 이름을 넣고 달리기 경주로 당첨자·순서·꼴찌·모둠·자리를 뽑는 교실 추첨 도구">
 <meta name="theme-color" content="#0f172a">
 <meta property="og:type" content="website">
 <meta property="og:title" content="달리기 뽑기">
-<meta property="og:description" content="참가자 이름을 넣고 달리기 경주로 당첨자·순서·꼴찌·모둠을 뽑는 교실 추첨 도구">
+<meta property="og:description" content="참가자 이름을 넣고 달리기 경주로 당첨자·순서·꼴찌·모둠·자리를 뽑는 교실 추첨 도구">
 <meta property="og:url" content="https://gmlduqzhd123-lab.github.io/RunRun/">
 <meta property="og:image" content="https://gmlduqzhd123-lab.github.io/RunRun/og-image.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -737,7 +857,7 @@
         <div class="stage-bottom">
           <div class="stage-brand">
             <h1>달리기 뽑기</h1>
-            <p class="sub">참가자만 입력하면 공정한 달리기 경주로 당첨자·순서·꼴찌·모둠을 정해요</p>
+            <p class="sub">참가자만 입력하면 공정한 달리기 경주로 당첨자·순서·꼴찌·모둠·자리를 정해요</p>
           </div>
           <div class="stage-pills">
             <div class="glass-pill" role="radiogroup" aria-label="트랙 테마">
@@ -764,6 +884,7 @@
               <button type="button" class="btn" data-mode="order" aria-pressed="false">순서</button>
               <button type="button" class="btn" data-mode="last" aria-pressed="false">꼴찌</button>
               <button type="button" class="btn" data-mode="team" aria-pressed="false">모둠</button>
+              <button type="button" class="btn" data-mode="seat" aria-pressed="false">자리</button>
             </div>
             <div class="head-icons">
               <button type="button" class="icon-btn" id="settingsBtn" title="경기 세부 설정" aria-label="경기 세부 설정" aria-expanded="false">
@@ -883,6 +1004,14 @@
               </div>
             </div>
 
+            <div id="seatOpts" class="summary-row" style="display:none;">
+              <div class="summary-meta">
+                <span class="summary-label" id="seatSummaryTitle">교실 자리 배치</span>
+                <span class="summary-sub" id="seatHint">짝꿍 분단형 · 3분단(6열) × 5줄 · 30석</span>
+              </div>
+              <button type="button" class="btn ghost" id="seatEditBtn" style="min-height:34px; padding:5px 12px; font-weight:700;">배치 편집 ›</button>
+            </div>
+
             <button type="button" class="settings-summary" id="settingsSummaryBtn">
               <span id="settingsSummaryText">보통 · 아이템 보통</span>
               <span class="settings-summary-cta">세부 설정 ›</span>
@@ -972,6 +1101,114 @@
         </div>
         <div class="sheet-foot">
           <button type="button" class="btn primary" id="settingsDoneBtn" style="min-height:44px; font-size:15px;">설정 완료</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 교실 자리 배치 편집 시트 -->
+    <div class="sheet-backdrop" id="seatSheet" role="dialog" aria-modal="true" aria-labelledby="seatSheetTitle">
+      <div class="sheet-card seat-sheet-card">
+        <div class="sheet-head">
+          <div>
+            <h2 id="seatSheetTitle">교실 자리 배치 편집</h2>
+            <p>책상 구조와 배정 방식, 지정석·비밀 거리두기를 설정해요</p>
+          </div>
+          <button type="button" class="icon-btn" id="seatCloseBtn" aria-label="자리 배치 닫기">✕</button>
+        </div>
+        <div class="sheet-body">
+          <div class="opt-group">
+            <span class="field-label">배정 방식</span>
+            <div class="seg-2" role="radiogroup" aria-label="자리 배정 방식">
+              <button type="button" class="btn ghost seat-assign on" data-sassign="auto" aria-pressed="true">⚡ 완주 순 자동 착석</button>
+              <button type="button" class="btn ghost seat-assign" data-sassign="draft" aria-pressed="false">🏆 1등부터 직접 고르기</button>
+            </div>
+          </div>
+          <div class="opt-group" id="seatFillGroup">
+            <span class="field-label">자동 착석 순서</span>
+            <div class="seg" role="radiogroup" aria-label="자동 착석 순서">
+              <button type="button" class="btn ghost seat-fill on" data-sfill="random" aria-pressed="true">랜덤 (공정)</button>
+              <button type="button" class="btn ghost seat-fill" data-sfill="front" aria-pressed="false">앞줄 → 뒷줄</button>
+              <button type="button" class="btn ghost seat-fill" data-sfill="back" aria-pressed="false">뒷줄 → 앞줄</button>
+            </div>
+          </div>
+          <div class="opt-group">
+            <span class="field-label">교실 책상 프리셋</span>
+            <div class="seg-4" role="radiogroup" aria-label="교실 책상 프리셋">
+              <button type="button" class="btn ghost seat-preset on" data-spreset="pairs" aria-pressed="true">분단형</button>
+              <button type="button" class="btn ghost seat-preset" data-spreset="single" aria-pressed="false">1열형</button>
+              <button type="button" class="btn ghost seat-preset" data-spreset="group4" aria-pressed="false">모둠형</button>
+              <button type="button" class="btn ghost seat-preset" data-spreset="ushape" aria-pressed="false">ㄷ자형</button>
+            </div>
+          </div>
+          <div class="seat-dim-row">
+            <div class="seat-dim-group">
+              <span class="field-label">가로(열)</span>
+              <div class="stepper-compact">
+                <button type="button" class="step-btn" id="seatColMinus" aria-label="열 줄이기">−</button>
+                <input type="number" id="seatColsInput" value="6" min="3" max="8" aria-label="가로 열 수">
+                <button type="button" class="step-btn" id="seatColPlus" aria-label="열 늘리기">+</button>
+              </div>
+            </div>
+            <div class="seat-dim-group">
+              <span class="field-label">세로(줄)</span>
+              <div class="stepper-compact">
+                <button type="button" class="step-btn" id="seatRowMinus" aria-label="줄 줄이기">−</button>
+                <input type="number" id="seatRowsInput" value="5" min="2" max="10" aria-label="세로 줄 수">
+                <button type="button" class="step-btn" id="seatRowPlus" aria-label="줄 늘리기">+</button>
+              </div>
+            </div>
+            <button type="button" class="btn chip" id="seatAutoFitBtn" title="참가 인원수에 맞춰 뒤쪽 빈 책상을 자동 제외해요">인원 맞춤 정리</button>
+          </div>
+          <div class="seat-status-bar" id="seatStatusBar">
+            <span id="seatStatusText">사용 가능 30석 / 참가자 0명</span>
+            <button type="button" class="link-btn" id="seatEnableAllBtn" style="color:var(--sky);">전체 활성화</button>
+          </div>
+          <div class="opt-group">
+            <div class="seat-edit-tools">
+              <button type="button" class="btn chip on" id="seatToolToggle" aria-pressed="true">✏️ 빈 책상 켜기/끄기</button>
+              <button type="button" class="btn chip" id="seatToolPin" aria-pressed="false">📌 지정석 고정</button>
+              <select id="seatPinStudent" class="seat-select" style="display:none;" aria-label="지정석에 고정할 학생 선택"></select>
+              <button type="button" class="link-btn" id="seatClearPinsBtn" style="display:none; color:var(--danger); margin-left:auto;">고정 해제</button>
+            </div>
+            <div class="seat-board-wrap">
+              <div class="chalkboard">칠 판 · 교 탁</div>
+              <div class="seat-grid" id="seatEditorGrid"></div>
+            </div>
+          </div>
+          <details class="seat-rules-box" id="seatSecretRules">
+            <summary>
+              <span>🤫 담임 배려 규칙 <span id="seatRuleBadge" style="color:var(--sky);font-weight:700;margin-left:4px;"></span></span>
+              <span style="font-size:11.5px;color:var(--muted);">결과 화면에 미표시 ▾</span>
+            </summary>
+            <div class="seat-rules-body">
+              <div>
+                <span class="field-label" style="display:block;margin-bottom:6px;">떨어뜨려 앉히기 (짝꿍·인접 자동 회피)</span>
+                <div class="avoid-row">
+                  <select id="avoidA" class="seat-select" aria-label="학생 A"></select>
+                  <span style="font-weight:800;color:var(--muted);">≠</span>
+                  <select id="avoidB" class="seat-select" aria-label="학생 B"></select>
+                  <button type="button" class="btn ghost" id="avoidAddBtn" style="min-height:32px;padding:4px 10px;">추가</button>
+                </div>
+                <div class="avoid-chips" id="avoidList" style="margin-top:7px;"></div>
+              </div>
+              <div class="opt-toggles">
+                <label class="toggle-row">
+                  <span>직전 확정 자리·짝꿍 자동 회피 <b id="seatPrevBadge" style="color:var(--sky);font-weight:700;"></b></span>
+                  <input type="checkbox" id="seatAvoidPrev" checked>
+                </label>
+                <label class="toggle-row">
+                  <span>경기 중 골인 시 실시간 착석 예고</span>
+                  <input type="checkbox" id="seatLiveCallout" checked>
+                </label>
+              </div>
+              <div style="display:flex;justify-content:flex-end;">
+                <button type="button" class="link-btn" id="seatClearPrevBtn" style="color:var(--muted);">저장된 직전 자리 기록 지우기</button>
+              </div>
+            </div>
+          </details>
+        </div>
+        <div class="sheet-foot">
+          <button type="button" class="btn primary" id="seatDoneBtn" style="min-height:44px; font-size:15px;">배치 적용 완료</button>
         </div>
       </div>
     </div>
@@ -1084,6 +1321,32 @@
       <div class="podium" id="podium"></div>
       <div class="winners" id="winnersBox"></div>
       <div class="team-grid" id="teamGrid"></div>
+      <div id="seatResultWrap">
+        <div class="seat-draft-bar" id="seatDraftBar">
+          <div class="seat-draft-top">
+            <div>
+              <div class="seat-draft-who" id="seatDraftWho"></div>
+              <div class="seat-draft-sub" id="seatDraftSub"></div>
+            </div>
+            <div class="seat-draft-actions">
+              <button type="button" class="btn" id="seatDraftUndoBtn">되돌리기</button>
+              <button type="button" class="btn cta" id="seatDraftAutoBtn">나머지 자동 배정</button>
+            </div>
+          </div>
+        </div>
+        <div class="seat-map-bar">
+          <span class="seat-map-hint" id="seatMapHint">두 자리를 차례로 누르면 서로 맞바꿀 수 있어요</span>
+          <div class="seat-map-btns">
+            <button type="button" class="btn chip" id="seatViewToggleBtn">👀 학생 시점 (칠판 위)</button>
+            <button type="button" class="btn chip" id="seatSaveHistBtn">🗓️ 현재 자리 기억</button>
+          </div>
+        </div>
+        <div class="seat-board-wrap">
+          <div class="chalkboard" id="seatChalkTop">칠 판 · 교 탁</div>
+          <div class="seat-grid" id="seatResultGrid"></div>
+          <div class="chalkboard bottom" id="seatChalkBottom" style="display:none;">칠 판 · 교 탁 (교탁 시점)</div>
+        </div>
+      </div>
       <div class="photo-finish" id="photoFinishBox">
         <div class="pf-head">
           <span>1위 골인 순간</span>
@@ -2331,6 +2594,7 @@
   // ====================== 설정 화면 · 저장소 · 프리셋 · 결석 체크 · 스마트 파서 ======================
   const STORAGE_KEY = 'runrun_state_v1';
   const PRESET_KEY = 'runrun_presets_v1';
+  const SEAT_HIST_KEY = 'runrun_seat_prev_v1';
   const todayHistoryKey = () => {
     const d = new Date();
     return `runrun_hist_${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -2341,6 +2605,13 @@
   let sessionHistory = []; // { round, mode, label, summary, pickedNames }
   let originalRoster = null;
   let absentSet = new Set();
+
+  const defaultSeatConfig = () => ({
+    preset: 'pairs', rows: 5, cols: 6, assignMode: 'auto', fillRule: 'random',
+    disabled: [], pins: {}, avoids: [], avoidPrev: true, liveSeatCallout: true, teacherView: false,
+  });
+  let seatConfig = defaultSeatConfig();
+  let seatPrevHistory = null; // { savedAt, seatByName, buddies }
 
   function loadJson(key, fallback) {
     try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
@@ -2357,6 +2628,7 @@
       winnerCount: +$('#winnerCount').value || 1,
       teamCount: +$('#teamCount').value || 4,
       teamAssign,
+      seatConfig,
       fastFinish: $('#fastFinish').checked,
       autoExcludePicked: $('#autoExcludePicked').checked,
       raceLength,
@@ -2539,6 +2811,373 @@
   };
   $('#clearAbsentBtn').onclick = () => { absentSet.clear(); updateCount(); toast('전원 출석으로 초기화했어요'); };
 
+  // ====================== 자리뽑기 모델 · 교실 프리셋 · 배치 편집 시트 ======================
+  const SEAT_PRESETS = {
+    pairs:  { name: '짝꿍 분단형', defaultCols: 6, defaultRows: 5, minCols: 4, maxCols: 8, colStep: 2, minRows: 2, maxRows: 10, rowStep: 1 },
+    single: { name: '1열 개인형',  defaultCols: 6, defaultRows: 5, minCols: 3, maxCols: 8, colStep: 1, minRows: 2, maxRows: 10, rowStep: 1 },
+    group4: { name: '모둠 섬형',   defaultCols: 6, defaultRows: 4, minCols: 4, maxCols: 8, colStep: 2, minRows: 2, maxRows: 10, rowStep: 2 },
+    ushape: { name: 'ㄷ자 토론형', defaultCols: 6, defaultRows: 6, minCols: 4, maxCols: 8, colStep: 1, minRows: 3, maxRows: 10, rowStep: 1 },
+  };
+  const seatKey = (r, c) => `${r}-${c}`;
+  function sanitizeSeatConfig(raw) {
+    const base = defaultSeatConfig();
+    if (!raw || typeof raw !== 'object') return base;
+    const preset = SEAT_PRESETS[raw.preset] ? raw.preset : 'pairs';
+    const meta = SEAT_PRESETS[preset];
+    let cols = clamp(Math.floor(+raw.cols || meta.defaultCols), meta.minCols, meta.maxCols);
+    if (meta.colStep === 2 && cols % 2 !== 0) cols = clamp(cols + 1, meta.minCols, meta.maxCols);
+    let rows = clamp(Math.floor(+raw.rows || meta.defaultRows), meta.minRows, meta.maxRows);
+    if (meta.rowStep === 2 && rows % 2 !== 0) rows = clamp(rows + 1, meta.minRows, meta.maxRows);
+    const disabled = Array.isArray(raw.disabled) ? [...new Set(raw.disabled.filter(x => typeof x === 'string'))] : [];
+    const pins = {};
+    if (raw.pins && typeof raw.pins === 'object') {
+      Object.entries(raw.pins).forEach(([k, v]) => { if (typeof v === 'string' && v.trim()) pins[k] = v.trim(); });
+    }
+    const avoids = Array.isArray(raw.avoids)
+      ? raw.avoids.filter(p => Array.isArray(p) && p.length === 2 && typeof p[0] === 'string' && typeof p[1] === 'string' && p[0] !== p[1]).slice(0, 40)
+      : [];
+    return {
+      preset, rows, cols,
+      assignMode: raw.assignMode === 'draft' ? 'draft' : 'auto',
+      fillRule: ['random', 'front', 'back'].includes(raw.fillRule) ? raw.fillRule : 'random',
+      disabled, pins, avoids,
+      avoidPrev: raw.avoidPrev !== false,
+      liveSeatCallout: raw.liveSeatCallout !== false,
+      teacherView: !!raw.teacherView,
+    };
+  }
+  function isSeatStructural(cfg, r, c) {
+    if (r < 0 || r >= cfg.rows || c < 0 || c >= cfg.cols) return false;
+    if (cfg.preset === 'ushape') return c === 0 || c === cfg.cols - 1 || r === cfg.rows - 1;
+    return true;
+  }
+  function seatLabel(cfg, r, c) {
+    if (cfg.preset === 'pairs') return `${Math.floor(c / 2) + 1}분단 ${r + 1}줄 ${c % 2 === 0 ? '좌' : '우'}`;
+    if (cfg.preset === 'single') return `${c + 1}열 ${r + 1}줄`;
+    if (cfg.preset === 'group4') {
+      const gCols = Math.ceil(cfg.cols / 2);
+      const gNum = Math.floor(r / 2) * gCols + Math.floor(c / 2) + 1;
+      return `${gNum}모둠 ${r % 2 ? '뒷' : '앞'}${c % 2 ? '우' : '좌'}`;
+    }
+    if (c === 0 && r < cfg.rows - 1) return `왼줄 ${r + 1}번`;
+    if (c === cfg.cols - 1 && r < cfg.rows - 1) return `오른줄 ${r + 1}번`;
+    return `뒷줄 ${c + 1}번`;
+  }
+  function seatShortLabel(cfg, r, c) {
+    if (cfg.preset === 'pairs') return `${Math.floor(c / 2) + 1}-${r + 1}${c % 2 === 0 ? '좌' : '우'}`;
+    if (cfg.preset === 'single') return `${c + 1}열${r + 1}줄`;
+    if (cfg.preset === 'group4') {
+      const gCols = Math.ceil(cfg.cols / 2);
+      return `${Math.floor(r / 2) * gCols + Math.floor(c / 2) + 1}모둠`;
+    }
+    if (c === 0 && r < cfg.rows - 1) return `좌${r + 1}`;
+    if (c === cfg.cols - 1 && r < cfg.rows - 1) return `우${r + 1}`;
+    return `후${c + 1}`;
+  }
+  function getStructuralSeats(cfg) {
+    const out = [];
+    for (let r = 0; r < cfg.rows; r++) {
+      for (let c = 0; c < cfg.cols; c++) {
+        if (isSeatStructural(cfg, r, c)) out.push({ r, c, key: seatKey(r, c), label: seatLabel(cfg, r, c), short: seatShortLabel(cfg, r, c) });
+      }
+    }
+    return out;
+  }
+  function getActiveSeats(cfg) {
+    const dis = new Set(cfg.disabled || []);
+    return getStructuralSeats(cfg).filter(s => !dis.has(s.key));
+  }
+  function hasColAisle(cfg, cA, cB) {
+    if (cfg.preset === 'single') return true;
+    if (cfg.preset === 'pairs' || cfg.preset === 'group4') return Math.floor(cA / 2) !== Math.floor(cB / 2);
+    return false;
+  }
+  function hasRowAisle(cfg, rA, rB) {
+    return cfg.preset === 'group4' && Math.floor(rA / 2) !== Math.floor(rB / 2);
+  }
+  function buildSeatDisplayMatrix(cfg, flip = false, trimEmptyRows = false) {
+    const colOrder = Array.from({ length: cfg.cols }, (_, i) => flip ? cfg.cols - 1 - i : i);
+    let rowOrder = Array.from({ length: cfg.rows }, (_, i) => flip ? cfg.rows - 1 - i : i);
+    if (trimEmptyRows) {
+      const dis = new Set(cfg.disabled || []);
+      const kept = rowOrder.filter(r => {
+        for (let c = 0; c < cfg.cols; c++) {
+          if (isSeatStructural(cfg, r, c) && !dis.has(seatKey(r, c))) return true;
+        }
+        return false;
+      });
+      if (kept.length) rowOrder = kept;
+    }
+    const colSlots = []; // { type: 'col', c } | { type: 'aisle' }
+    colOrder.forEach((c, idx) => {
+      colSlots.push({ type: 'col', c });
+      if (idx < colOrder.length - 1 && hasColAisle(cfg, c, colOrder[idx + 1])) colSlots.push({ type: 'aisle' });
+    });
+    const rowSlots = []; // { type: 'row', r } | { type: 'aisle' }
+    rowOrder.forEach((r, idx) => {
+      rowSlots.push({ type: 'row', r });
+      if (idx < rowOrder.length - 1 && hasRowAisle(cfg, r, rowOrder[idx + 1])) rowSlots.push({ type: 'aisle' });
+    });
+    return { colSlots, rowSlots };
+  }
+
+  let seatEditTool = 'toggle'; // 'toggle' | 'pin'
+  function setSeatSheetOpen(open) {
+    const on = !!open;
+    $('#seatSheet').classList.toggle('show', on);
+    if (on) renderSeatEditor();
+  }
+  $('#seatEditBtn').onclick = () => setSeatSheetOpen(true);
+  $('#seatCloseBtn').onclick = () => setSeatSheetOpen(false);
+  $('#seatDoneBtn').onclick = () => setSeatSheetOpen(false);
+  $('#seatSheet').addEventListener('click', e => { if (e.target === $('#seatSheet')) setSeatSheetOpen(false); });
+
+  function updateSeatSummary() {
+    const meta = SEAT_PRESETS[seatConfig.preset] || SEAT_PRESETS.pairs;
+    const activeSeats = getActiveSeats(seatConfig);
+    const n = getActiveNames().length;
+    const modeTxt = seatConfig.assignMode === 'draft'
+      ? '직접 선택'
+      : ({ random: '자동 랜덤', front: '앞→뒤', back: '뒤→앞' }[seatConfig.fillRule] || '자동 랜덤');
+    const dimTxt = seatConfig.preset === 'pairs'
+      ? `${seatConfig.cols / 2}분단×${seatConfig.rows}줄`
+      : `${seatConfig.cols}열×${seatConfig.rows}줄`;
+    $('#seatSummaryTitle').textContent = `교실 자리 · ${modeTxt}`;
+    const warn = n > 0 && activeSeats.length < n ? ` (좌석 ${n - activeSeats.length}석 부족!)` : '';
+    const pinCnt = Object.keys(seatConfig.pins || {}).length;
+    const avoidCnt = (seatConfig.avoids || []).length;
+    const extra = (pinCnt || avoidCnt) ? ` · 규칙 ${pinCnt + avoidCnt}` : '';
+    $('#seatHint').textContent = `${meta.name} · ${dimTxt} · 사용 ${activeSeats.length}석${extra}${warn}`;
+    $('#seatHint').style.color = warn ? 'var(--danger)' : '';
+  }
+
+  function populateSeatStudentSelects() {
+    const active = getActiveNames();
+    const all = parseNames();
+    const names = active.length ? active : all;
+    const uniq = [...new Set(names)];
+    const prevPin = $('#seatPinStudent').value;
+    const prevA = $('#avoidA').value, prevB = $('#avoidB').value;
+    const optsHtml = uniq.length
+      ? uniq.map(nm => `<option value="${escapeHtml(nm)}">${escapeHtml(nm)}</option>`).join('')
+      : '<option value="">참가자 없음</option>';
+    $('#seatPinStudent').innerHTML = optsHtml;
+    $('#avoidA').innerHTML = optsHtml;
+    $('#avoidB').innerHTML = optsHtml;
+    if (uniq.includes(prevPin)) $('#seatPinStudent').value = prevPin;
+    if (uniq.includes(prevA)) $('#avoidA').value = prevA;
+    if (uniq.includes(prevB)) $('#avoidB').value = prevB;
+    else if (uniq.length >= 2) $('#avoidB').value = uniq[1];
+  }
+
+  function renderSeatEditor() {
+    const cfg = seatConfig;
+    const meta = SEAT_PRESETS[cfg.preset] || SEAT_PRESETS.pairs;
+    setSeg('.seat-assign', 'sassign', cfg.assignMode);
+    setSeg('.seat-fill', 'sfill', cfg.fillRule);
+    setSeg('.seat-preset', 'spreset', cfg.preset);
+    $('#seatFillGroup').style.display = cfg.assignMode === 'auto' ? '' : 'none';
+    $('#seatColsInput').min = meta.minCols; $('#seatColsInput').max = meta.maxCols; $('#seatColsInput').value = cfg.cols;
+    $('#seatRowsInput').min = meta.minRows; $('#seatRowsInput').max = meta.maxRows; $('#seatRowsInput').value = cfg.rows;
+    $('#seatAvoidPrev').checked = cfg.avoidPrev;
+    $('#seatLiveCallout').checked = cfg.liveSeatCallout;
+
+    populateSeatStudentSelects();
+    const activeNames = getActiveNames();
+    const activeSeats = getActiveSeats(cfg);
+    const pinEntries = Object.entries(cfg.pins || {}).filter(([k]) => isSeatStructural(cfg, +k.split('-')[0], +k.split('-')[1]));
+    const statusBar = $('#seatStatusBar');
+    const shortBy = activeNames.length - activeSeats.length;
+    statusBar.classList.toggle('warn', shortBy > 0);
+    $('#seatStatusText').textContent = shortBy > 0
+      ? `사용 가능 ${activeSeats.length}석 / 참가자 ${activeNames.length}명 (${shortBy}석 부족 — 줄·열을 늘려 주세요)`
+      : `사용 가능 ${activeSeats.length}석 / 참가자 ${activeNames.length}명${pinEntries.length ? ` · 지정석 ${pinEntries.length}명` : ''}`;
+
+    $('#seatToolToggle').classList.toggle('on', seatEditTool === 'toggle');
+    $('#seatToolToggle').setAttribute('aria-pressed', String(seatEditTool === 'toggle'));
+    $('#seatToolPin').classList.toggle('on', seatEditTool === 'pin');
+    $('#seatToolPin').setAttribute('aria-pressed', String(seatEditTool === 'pin'));
+    $('#seatPinStudent').style.display = seatEditTool === 'pin' ? '' : 'none';
+    $('#seatClearPinsBtn').style.display = pinEntries.length ? '' : 'none';
+
+    const avoidCnt = (cfg.avoids || []).length;
+    $('#seatRuleBadge').textContent = (pinEntries.length || avoidCnt) ? `(지정 ${pinEntries.length} · 거리두기 ${avoidCnt})` : '';
+    $('#seatPrevBadge').textContent = seatPrevHistory && seatPrevHistory.seatByName ? `(직전 ${Object.keys(seatPrevHistory.seatByName).length}명 기록됨)` : '(기록 없음)';
+    $('#seatClearPrevBtn').style.display = seatPrevHistory ? '' : 'none';
+
+    const avoidList = $('#avoidList');
+    avoidList.innerHTML = '';
+    (cfg.avoids || []).forEach(([a, b], idx) => {
+      const chip = document.createElement('span');
+      chip.className = 'avoid-chip';
+      chip.innerHTML = `${escapeHtml(a)} ≠ ${escapeHtml(b)} <button type="button" aria-label="규칙 삭제">×</button>`;
+      chip.querySelector('button').onclick = () => {
+        cfg.avoids.splice(idx, 1);
+        renderSeatEditor(); updateSeatSummary(); savePrefs();
+      };
+      avoidList.appendChild(chip);
+    });
+
+    // 교실 격자 렌더링
+    const grid = $('#seatEditorGrid');
+    const dis = new Set(cfg.disabled || []);
+    const { colSlots, rowSlots } = buildSeatDisplayMatrix(cfg, false);
+    const aisleW = cfg.preset === 'single' ? '6px' : '14px';
+    grid.style.gridTemplateColumns = colSlots.map(s => s.type === 'aisle' ? aisleW : 'minmax(44px, 1fr)').join(' ');
+    grid.innerHTML = '';
+    rowSlots.forEach(rs => {
+      if (rs.type === 'aisle') {
+        const sp = document.createElement('div');
+        sp.className = 'seat-aisle';
+        sp.style.gridColumn = `1 / span ${colSlots.length}`;
+        grid.appendChild(sp);
+        return;
+      }
+      colSlots.forEach(cs => {
+        if (cs.type === 'aisle') {
+          const sp = document.createElement('div');
+          sp.className = 'seat-aisle';
+          grid.appendChild(sp);
+          return;
+        }
+        const r = rs.r, c = cs.c, key = seatKey(r, c);
+        if (!isSeatStructural(cfg, r, c)) {
+          const v = document.createElement('div'); v.className = 'seat-cell void'; grid.appendChild(v);
+          return;
+        }
+        const isOff = dis.has(key);
+        const pinName = cfg.pins && cfg.pins[key];
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'seat-cell' + (isOff ? ' off' : '') + (!isOff && pinName ? ' pinned' : '');
+        btn.title = `${seatLabel(cfg, r, c)}${isOff ? ' (사용 안 함)' : pinName ? ` (지정석: ${pinName})` : ''}`;
+        btn.innerHTML = `<span class="sc-coord">${escapeHtml(seatShortLabel(cfg, r, c))}</span>${isOff ? '<span class="sc-coord">✕</span>' : pinName ? `<span class="sc-pin">📌 ${escapeHtml(pinName)}</span>` : ''}`;
+        btn.onclick = () => {
+          if (seatEditTool === 'toggle') {
+            const idx = cfg.disabled.indexOf(key);
+            if (idx >= 0) cfg.disabled.splice(idx, 1);
+            else { cfg.disabled.push(key); if (cfg.pins) delete cfg.pins[key]; }
+          } else {
+            const stu = $('#seatPinStudent').value;
+            if (!stu) { toast('먼저 참가자 명단을 입력해 주세요'); return; }
+            const dIdx = cfg.disabled.indexOf(key);
+            if (dIdx >= 0) cfg.disabled.splice(dIdx, 1);
+            if (cfg.pins[key] === stu) {
+              delete cfg.pins[key];
+            } else {
+              Object.keys(cfg.pins).forEach(k => { if (cfg.pins[k] === stu) delete cfg.pins[k]; });
+              cfg.pins[key] = stu;
+            }
+          }
+          renderSeatEditor(); updateSeatSummary(); savePrefs();
+        };
+        grid.appendChild(btn);
+      });
+    });
+  }
+
+  function pruneSeatOverlays() {
+    const valid = new Set(getStructuralSeats(seatConfig).map(s => s.key));
+    seatConfig.disabled = (seatConfig.disabled || []).filter(k => valid.has(k));
+    Object.keys(seatConfig.pins || {}).forEach(k => { if (!valid.has(k)) delete seatConfig.pins[k]; });
+  }
+  $$('.seat-assign').forEach(b => b.onclick = () => {
+    seatConfig.assignMode = b.dataset.sassign === 'draft' ? 'draft' : 'auto';
+    renderSeatEditor(); updateSeatSummary(); savePrefs();
+  });
+  $$('.seat-fill').forEach(b => b.onclick = () => {
+    seatConfig.fillRule = ['random', 'front', 'back'].includes(b.dataset.sfill) ? b.dataset.sfill : 'random';
+    renderSeatEditor(); updateSeatSummary(); savePrefs();
+  });
+  $$('.seat-preset').forEach(b => b.onclick = () => {
+    const p = b.dataset.spreset;
+    if (!SEAT_PRESETS[p]) return;
+    const meta = SEAT_PRESETS[p];
+    seatConfig.preset = p;
+    seatConfig.cols = meta.defaultCols;
+    seatConfig.rows = meta.defaultRows;
+    seatConfig.disabled = [];
+    seatConfig.pins = {};
+    renderSeatEditor(); updateSeatSummary(); savePrefs();
+  });
+  function adjustSeatDims(dCol, dRow) {
+    const meta = SEAT_PRESETS[seatConfig.preset] || SEAT_PRESETS.pairs;
+    seatConfig.cols = clamp(seatConfig.cols + dCol * meta.colStep, meta.minCols, meta.maxCols);
+    if (meta.colStep === 2 && seatConfig.cols % 2 !== 0) seatConfig.cols = clamp(seatConfig.cols + 1, meta.minCols, meta.maxCols);
+    seatConfig.rows = clamp(seatConfig.rows + dRow * meta.rowStep, meta.minRows, meta.maxRows);
+    if (meta.rowStep === 2 && seatConfig.rows % 2 !== 0) seatConfig.rows = clamp(seatConfig.rows + 1, meta.minRows, meta.maxRows);
+    pruneSeatOverlays();
+    renderSeatEditor(); updateSeatSummary(); savePrefs();
+  }
+  $('#seatColMinus').onclick = () => adjustSeatDims(-1, 0);
+  $('#seatColPlus').onclick = () => adjustSeatDims(1, 0);
+  $('#seatRowMinus').onclick = () => adjustSeatDims(0, -1);
+  $('#seatRowPlus').onclick = () => adjustSeatDims(0, 1);
+  $('#seatColsInput').addEventListener('change', () => {
+    const meta = SEAT_PRESETS[seatConfig.preset] || SEAT_PRESETS.pairs;
+    let v = clamp(Math.floor(+$('#seatColsInput').value || meta.defaultCols), meta.minCols, meta.maxCols);
+    if (meta.colStep === 2 && v % 2 !== 0) v = clamp(v + 1, meta.minCols, meta.maxCols);
+    seatConfig.cols = v; pruneSeatOverlays(); renderSeatEditor(); updateSeatSummary(); savePrefs();
+  });
+  $('#seatRowsInput').addEventListener('change', () => {
+    const meta = SEAT_PRESETS[seatConfig.preset] || SEAT_PRESETS.pairs;
+    let v = clamp(Math.floor(+$('#seatRowsInput').value || meta.defaultRows), meta.minRows, meta.maxRows);
+    if (meta.rowStep === 2 && v % 2 !== 0) v = clamp(v + 1, meta.minRows, meta.maxRows);
+    seatConfig.rows = v; pruneSeatOverlays(); renderSeatEditor(); updateSeatSummary(); savePrefs();
+  });
+  $('#seatEnableAllBtn').onclick = () => {
+    seatConfig.disabled = [];
+    renderSeatEditor(); updateSeatSummary(); savePrefs();
+  };
+  $('#seatAutoFitBtn').onclick = () => {
+    const n = getActiveNames().length;
+    if (n < 2) { toast('참가자를 먼저 2명 이상 입력해 주세요'); return; }
+    const meta = SEAT_PRESETS[seatConfig.preset] || SEAT_PRESETS.pairs;
+    seatConfig.disabled = [];
+    while (getStructuralSeats(seatConfig).length < n && seatConfig.rows < meta.maxRows) {
+      seatConfig.rows = Math.min(meta.maxRows, seatConfig.rows + meta.rowStep);
+    }
+    while (getStructuralSeats(seatConfig).length < n && seatConfig.cols < meta.maxCols) {
+      seatConfig.cols = Math.min(meta.maxCols, seatConfig.cols + meta.colStep);
+    }
+    const allSeats = getStructuralSeats(seatConfig);
+    if (allSeats.length < n) {
+      toast(`현재 프리셋 최대 ${allSeats.length}석이에요. 분단형·1열형으로 바꿔 보세요`);
+    } else if (allSeats.length > n) {
+      const pinned = new Set(Object.keys(seatConfig.pins || {}));
+      const excess = allSeats.length - n;
+      const toDisable = [];
+      for (let i = allSeats.length - 1; i >= 0 && toDisable.length < excess; i--) {
+        if (!pinned.has(allSeats[i].key)) toDisable.push(allSeats[i].key);
+      }
+      seatConfig.disabled = toDisable;
+      toast(`참가자 ${n}명에 맞춰 뒤쪽 빈 책상 ${toDisable.length}석을 정리했어요`);
+    } else {
+      toast(`참가자 ${n}명과 좌석 수가 딱 맞아요`);
+    }
+    pruneSeatOverlays();
+    renderSeatEditor(); updateSeatSummary(); savePrefs();
+  };
+  $('#seatToolToggle').onclick = () => { seatEditTool = 'toggle'; renderSeatEditor(); };
+  $('#seatToolPin').onclick = () => { seatEditTool = 'pin'; renderSeatEditor(); };
+  $('#seatClearPinsBtn').onclick = () => { seatConfig.pins = {}; renderSeatEditor(); updateSeatSummary(); savePrefs(); toast('지정석 고정을 모두 해제했어요'); };
+  $('#avoidAddBtn').onclick = () => {
+    const a = $('#avoidA').value, b = $('#avoidB').value;
+    if (!a || !b || a === b) { toast('서로 다른 두 학생을 선택해 주세요'); return; }
+    const exists = seatConfig.avoids.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
+    if (exists) { toast('이미 등록된 규칙이에요'); return; }
+    seatConfig.avoids.push([a, b]);
+    renderSeatEditor(); updateSeatSummary(); savePrefs();
+  };
+  $('#seatAvoidPrev').addEventListener('change', () => { seatConfig.avoidPrev = $('#seatAvoidPrev').checked; savePrefs(); });
+  $('#seatLiveCallout').addEventListener('change', () => { seatConfig.liveSeatCallout = $('#seatLiveCallout').checked; savePrefs(); });
+  $('#seatClearPrevBtn').onclick = () => {
+    seatPrevHistory = null;
+    try { localStorage.removeItem(SEAT_HIST_KEY); } catch (e) {}
+    renderSeatEditor();
+    toast('저장된 직전 자리 기록을 지웠어요');
+  };
+
   function updateTeamHint() {
     const n = getActiveNames().length, tc = clamp(Math.floor(+$('#teamCount').value || 4), 2, 20);
     if (n >= 2) {
@@ -2567,12 +3206,14 @@
     $('#todayPickedBadge').textContent = pickedToday ? `(오늘 ${pickedToday}명)` : '';
     showSetupError('');
     updateTeamHint();
+    updateSeatSummary();
+    if ($('#seatSheet').classList.contains('show')) renderSeatEditor();
     updateSettingsSummary();
     updateSessionUI();
     savePrefs();
   }
   function setModeUI(m) {
-    mode = ['pick', 'order', 'last', 'team'].includes(m) ? m : 'pick';
+    mode = ['pick', 'order', 'last', 'team', 'seat'].includes(m) ? m : 'pick';
     $$('.mode .btn').forEach(b => {
       const on = b.dataset.mode === mode;
       b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
@@ -2581,6 +3222,7 @@
     $('#countOpts').style.display = isCount ? '' : 'none';
     $('#orderOpts').style.display = mode === 'order' ? '' : 'none';
     $('#teamOpts').style.display = mode === 'team' ? '' : 'none';
+    $('#seatOpts').style.display = mode === 'seat' ? '' : 'none';
     if (isCount) {
       $('#countLabel').textContent = mode === 'last' ? '뽑을 꼴찌 인원' : '뽑을 인원';
       $('#countHint').textContent = mode === 'last'
@@ -2589,6 +3231,7 @@
     }
     $('#fastFinishWrap').style.display = mode === 'pick' ? 'flex' : 'none';
     updateTeamHint();
+    updateSeatSummary();
     updateSettingsSummary();
     savePrefs();
   }
@@ -2892,6 +3535,13 @@
     if (allNames.length < 2) { showSetupError('참가자를 2명 이상 입력해 주세요.'); namesEl.focus(); return; }
     if (names.length < 2) { showSetupError('결석·이미 뽑힌 인원을 제외하니 참가자가 2명 미만이에요. 체크를 해제하거나 기록을 초기화해 주세요.'); return; }
     if (names.length > 60) { showSetupError('참가자는 최대 60명까지 가능해요. 인원을 줄여 주세요.'); namesEl.focus(); return; }
+    if (mode === 'seat') {
+      const cap = getActiveSeats(seatConfig).length;
+      if (cap < names.length) {
+        showSetupError(`사용 가능한 좌석(${cap}석)이 참가자(${names.length}명)보다 적어요. "배치 편집"에서 줄·열을 늘려 주세요.`);
+        return;
+      }
+    }
     showSetupError('');
     const w = clamp(Math.floor(+$('#winnerCount').value || 1), 1, names.length);
     const tc = clamp(Math.floor(+$('#teamCount').value || 4), 2, Math.min(20, names.length));
@@ -3100,6 +3750,234 @@
     $('#pauseOverlay').classList.toggle('show', paused);
     if (!paused) lastT = performance.now();
   }
+  // ====================== 자리뽑기 배정 알고리즘 · 제약 회피 · 실시간 착석 예고 ======================
+  let liveSeatState = null; // 경기 중 실시간 착석 계획
+  let lastSeatState = null; // 결과 화면 좌석표 상태 { cfg, map: Map(key->runner), seatByKey, draftQueue, draftHistory, swapKey }
+
+  function seatAreBuddies(cfg, a, b) {
+    if (!a || !b || a.key === b.key) return false;
+    if (cfg.preset === 'pairs') return a.r === b.r && Math.floor(a.c / 2) === Math.floor(b.c / 2);
+    if (cfg.preset === 'group4') return Math.floor(a.r / 2) === Math.floor(b.r / 2) && Math.floor(a.c / 2) === Math.floor(b.c / 2);
+    return a.r === b.r && Math.abs(a.c - b.c) === 1;
+  }
+  function seatPairPenalty(cfg, a, b) {
+    if (!a || !b || a.key === b.key) return 0;
+    if (seatAreBuddies(cfg, a, b)) return 120;
+    if (a.c === b.c && Math.abs(a.r - b.r) === 1) return 80;
+    if (a.r === b.r && Math.abs(a.c - b.c) === 1) return 55;
+    if (Math.abs(a.r - b.r) === 1 && Math.abs(a.c - b.c) === 1) return 30;
+    return 0;
+  }
+  const canonicalPair = (a, b) => a < b ? `${a}\0${b}` : `${b}\0${a}`;
+  function buildSeatHistoryPayload(cfg, map) {
+    const seatByName = {};
+    const seatByKey = new Map(getStructuralSeats(cfg).map(s => [s.key, s]));
+    const placed = [];
+    map.forEach((runner, key) => {
+      if (!runner) return;
+      seatByName[runner.name] = key;
+      const s = seatByKey.get(key);
+      if (s) placed.push({ runner, s });
+    });
+    const buddySet = new Set();
+    for (let i = 0; i < placed.length; i++) {
+      for (let j = i + 1; j < placed.length; j++) {
+        if (seatAreBuddies(cfg, placed[i].s, placed[j].s)) {
+          buddySet.add(canonicalPair(placed[i].runner.name, placed[j].runner.name));
+        }
+      }
+    }
+    return { savedAt: new Date().toISOString(), seatByName, buddies: [...buddySet] };
+  }
+  function saveCurrentSeatHistory(cfg, map, silent = false) {
+    const payload = buildSeatHistoryPayload(cfg, map);
+    if (!Object.keys(payload.seatByName).length) return;
+    seatPrevHistory = payload;
+    saveJson(SEAT_HIST_KEY, payload);
+    if (!silent) toast('🗓️ 현재 자리표를 기억했어요 · 다음 자리뽑기 때 자동 회피에 반영돼요');
+  }
+  function buildAvoidMap(cfg) {
+    const m = new Map();
+    (cfg.avoids || []).forEach(([a, b]) => {
+      if (!a || !b || a === b) return;
+      if (!m.has(a)) m.set(a, new Set());
+      if (!m.has(b)) m.set(b, new Set());
+      m.get(a).add(b); m.get(b).add(a);
+    });
+    return m;
+  }
+  function evaluateSeatPenalty(cfg, assignedList, avoidMap, prevHist) {
+    let pen = 0;
+    const prevSeat = prevHist && prevHist.seatByName ? prevHist.seatByName : null;
+    const prevBuds = prevHist && Array.isArray(prevHist.buddies) ? new Set(prevHist.buddies) : null;
+    for (let i = 0; i < assignedList.length; i++) {
+      const a = assignedList[i];
+      if (prevSeat && prevSeat[a.r.name] === a.s.key) pen += 25;
+      const avSet = avoidMap.get(a.r.name);
+      for (let j = i + 1; j < assignedList.length; j++) {
+        const b = assignedList[j];
+        if (avSet && avSet.has(b.r.name)) pen += seatPairPenalty(cfg, a.s, b.s);
+        if (prevBuds && seatAreBuddies(cfg, a.s, b.s) && prevBuds.has(canonicalPair(a.r.name, b.r.name))) pen += 40;
+      }
+    }
+    return pen;
+  }
+  function getSeatPoolForRunners(cfg, freeSeats, count) {
+    if (cfg.fillRule === 'back') {
+      return [...freeSeats].sort((a, b) => (b.r - a.r) || (a.c - b.c)).slice(0, count);
+    }
+    // front · random 모두 기본은 앞줄부터 필요한 석 수만큼 확보
+    return [...freeSeats].sort((a, b) => (a.r - b.r) || (a.c - b.c)).slice(0, count);
+  }
+  function allocateSeats(ranking, cfg, prevHist, existingLiveMap = null) {
+    const active = getActiveSeats(cfg);
+    const seatByKey = new Map(active.map(s => [s.key, s]));
+    const avoidMap = buildAvoidMap(cfg);
+    const usePrev = cfg.avoidPrev && prevHist ? prevHist : null;
+
+    // 1. 지정석 우선 배정
+    const pinnedMap = new Map(); // key -> runner
+    const pinnedRunners = new Set();
+    Object.entries(cfg.pins || {}).forEach(([k, nm]) => {
+      if (!seatByKey.has(k)) return;
+      const r = ranking.find(x => x.name === nm && !pinnedRunners.has(x));
+      if (r) { pinnedMap.set(k, r); pinnedRunners.add(r); }
+    });
+
+    // 경기 중 실시간 착석 예고가 이미 전원 완료되었고 거리두기 충돌이 없다면 100% 그대로 유지
+    if (existingLiveMap && existingLiveMap.size >= ranking.length) {
+      const liveList = [];
+      let allMatch = true;
+      ranking.forEach(r => {
+        const foundKey = [...existingLiveMap.entries()].find(([, rr]) => rr === r)?.[0];
+        const s = foundKey ? seatByKey.get(foundKey) : null;
+        if (s) liveList.push({ r, s }); else allMatch = false;
+      });
+      if (allMatch) {
+        let avoidPen = 0;
+        for (let i = 0; i < liveList.length; i++) {
+          const av = avoidMap.get(liveList[i].r.name);
+          if (!av) continue;
+          for (let j = i + 1; j < liveList.length; j++) {
+            if (av.has(liveList[j].r.name)) avoidPen += seatPairPenalty(cfg, liveList[i].s, liveList[j].s);
+          }
+        }
+        if (avoidPen === 0) {
+          const map = new Map();
+          liveList.forEach(({ r, s }) => { map.set(s.key, r); r._seat = s; });
+          return { map, seatByKey };
+        }
+      }
+    }
+
+    const unpinned = ranking.filter(r => !pinnedRunners.has(r));
+    const freeSeats = active.filter(s => !pinnedMap.has(s.key));
+    const targetSeats = getSeatPoolForRunners(cfg, freeSeats, unpinned.length);
+    const pinnedList = [...pinnedMap.entries()].map(([k, r]) => ({ r, s: seatByKey.get(k) }));
+
+    const shuffleArr = arr => {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+      return a;
+    };
+
+    const scoreOrder = seatsArr => {
+      const combined = pinnedList.concat(unpinned.map((r, i) => ({ r, s: seatsArr[i] })));
+      return evaluateSeatPenalty(cfg, combined, avoidMap, usePrev);
+    };
+
+    let bestSeats = cfg.fillRule === 'random' ? shuffleArr(targetSeats) : targetSeats.slice();
+    let bestScore = scoreOrder(bestSeats);
+
+    if (bestScore > 0 && unpinned.length >= 2) {
+      const trials = cfg.fillRule === 'random' ? 18 : 1;
+      for (let t = 0; t < trials && bestScore > 0; t++) {
+        const cur = (t === 0 && cfg.fillRule !== 'random') ? targetSeats.slice() : shuffleArr(targetSeats);
+        let curScore = scoreOrder(cur);
+        for (let step = 0; step < 90 && curScore > 0; step++) {
+          let improved = false;
+          for (let i = 0; i < cur.length && curScore > 0; i++) {
+            for (let j = i + 1; j < cur.length; j++) {
+              [cur[i], cur[j]] = [cur[j], cur[i]];
+              const sc = scoreOrder(cur);
+              if (sc < curScore) { curScore = sc; improved = true; break; }
+              [cur[i], cur[j]] = [cur[j], cur[i]];
+            }
+          }
+          if (!improved) break;
+        }
+        if (curScore < bestScore) { bestScore = curScore; bestSeats = cur.slice(); }
+      }
+    }
+
+    const map = new Map(pinnedMap);
+    pinnedMap.forEach((r, k) => { r._seat = seatByKey.get(k); });
+    unpinned.forEach((r, i) => {
+      const s = bestSeats[i];
+      if (s) { map.set(s.key, r); r._seat = s; }
+    });
+    return { map, seatByKey };
+  }
+
+  function initLiveSeatPlan(runList) {
+    const cfg = sanitizeSeatConfig(JSON.parse(JSON.stringify(seatConfig)));
+    const active = getActiveSeats(cfg);
+    const seatByKey = new Map(active.map(s => [s.key, s]));
+    const pinnedByRunner = new Map();
+    const pinnedKeys = new Set();
+    Object.entries(cfg.pins || {}).forEach(([k, nm]) => {
+      if (!seatByKey.has(k)) return;
+      const r = runList.find(x => x.name === nm && !pinnedByRunner.has(x));
+      if (r) { pinnedByRunner.set(r, seatByKey.get(k)); pinnedKeys.add(k); }
+    });
+    const unpinnedCount = runList.length - pinnedByRunner.size;
+    const freeRaw = active.filter(s => !pinnedKeys.has(s.key));
+    const pool = getSeatPoolForRunners(cfg, freeRaw, unpinnedCount);
+    liveSeatState = {
+      cfg, seatByKey, pinnedByRunner,
+      avoidMap: buildAvoidMap(cfg),
+      prevHist: cfg.avoidPrev && seatPrevHistory ? seatPrevHistory : null,
+      remainingPool: pool,
+      map: new Map(), // key -> runner (assigned so far)
+    };
+  }
+  function assignLiveSeatForFinisher(r) {
+    if (!liveSeatState) return null;
+    const { cfg, pinnedByRunner, remainingPool, map, avoidMap, prevHist, seatByKey } = liveSeatState;
+    if (pinnedByRunner.has(r)) {
+      const s = pinnedByRunner.get(r);
+      map.set(s.key, r); r._seat = s;
+      return s;
+    }
+    if (!remainingPool.length) return null;
+    const prevSeat = prevHist && prevHist.seatByName ? prevHist.seatByName : null;
+    const prevBuds = prevHist && Array.isArray(prevHist.buddies) ? new Set(prevHist.buddies) : null;
+    const avSet = avoidMap.get(r.name);
+    const placed = [];
+    map.forEach((rr, kk) => { const ss = seatByKey.get(kk); if (ss) placed.push({ r: rr, s: ss }); });
+    // 아직 안 들어온 지정석 학생도 회피 대상에 포함
+    pinnedByRunner.forEach((ss, rr) => { if (rr !== r && !map.has(ss.key)) placed.push({ r: rr, s: ss }); });
+
+    const windowLen = cfg.fillRule === 'random' ? remainingPool.length : Math.min(remainingPool.length, 4);
+    let bestScore = Infinity, bestCands = [];
+    for (let i = 0; i < windowLen; i++) {
+      const s = remainingPool[i];
+      let sc = cfg.fillRule === 'random' ? 0 : i * 2;
+      if (prevSeat && prevSeat[r.name] === s.key) sc += 25;
+      for (let j = 0; j < placed.length; j++) {
+        const p = placed[j];
+        if (avSet && avSet.has(p.r.name)) sc += seatPairPenalty(cfg, s, p.s);
+        if (prevBuds && seatAreBuddies(cfg, s, p.s) && prevBuds.has(canonicalPair(r.name, p.r.name))) sc += 40;
+      }
+      if (sc < bestScore) { bestScore = sc; bestCands = [i]; }
+      else if (sc === bestScore) bestCands.push(i);
+    }
+    const pickIdx = cfg.fillRule === 'random' ? bestCands[Math.floor(Math.random() * bestCands.length)] : bestCands[0];
+    const chosen = remainingPool.splice(pickIdx, 1)[0];
+    map.set(chosen.key, r); r._seat = chosen;
+    return chosen;
+  }
+
   let photoFinishDataUrl = null, photoFinishPending = false;
   function exitToSetup() {
     clearTimeout(finishDelayTimer); finishDelayTimer = 0;
@@ -3108,10 +3986,10 @@
     $('#banner').style.opacity = 0;
     $('#countdown').textContent = '';
     stopConfetti(); bgmStop(); holdEnd(); stopSpeak(); releaseWakeLock();
-    setVolPop(false); setSettingsOpen(false);
+    setVolPop(false); setSettingsOpen(false); setSeatSheetOpen(false);
     paused = false; state = 'idle';
     $('#pauseOverlay').classList.remove('show');
-    $('#result').classList.remove('present');
+    $('#result').classList.remove('present', 'seat-wide');
     $('#result').style.display = 'none';
     $('#game').style.display = 'none';
     $('#setup').style.display = 'flex';
@@ -3125,7 +4003,7 @@
     clearTimeout(bannerTimer); bannerTimer = 0; bannerQueue = []; bannerActive = false; bannerElapsed = 0; bannerCooldown = 0;
     $('#banner').style.opacity = 0;
     $('#countdown').textContent = '';
-    stopConfetti(); stopSetupPreview(); stopSpeak(); setVolPop(false); setSettingsOpen(false);
+    stopConfetti(); stopSetupPreview(); stopSpeak(); setVolPop(false); setSettingsOpen(false); setSeatSheetOpen(false);
     photoFinishDataUrl = null; photoFinishPending = false;
     lastNames = names.slice(); lastWinners = w; raceMode = m; lastTeamCount = tc;
     raceTitle = titleEl.value.trim();
@@ -3135,7 +4013,7 @@
     userSpeed = 1; holdBoost = false; holding = false; holdT = 0; autoSlow = 1;
     $('#pauseOverlay').classList.remove('show');
     $('#skipResultBtn').classList.remove('show');
-    $('#result').classList.remove('present');
+    $('#result').classList.remove('present', 'seat-wide');
     $('#setup').style.display = 'none'; $('#result').style.display = 'none'; $('#game').style.display = 'block';
     liveUserToggled = false;
     acquireWakeLock();
@@ -3146,6 +4024,7 @@
     if (m === 'order') $('#hudInfo').innerHTML = `${titlePrefix}순서 · <b>${names.length}명</b>`;
     else if (m === 'last') $('#hudInfo').innerHTML = `${titlePrefix}꼴찌 <b>${winnerCount}명</b> / ${names.length}명`;
     else if (m === 'team') $('#hudInfo').innerHTML = `${titlePrefix}<b>${teamCount}모둠</b> · ${names.length}명`;
+    else if (m === 'seat') $('#hudInfo').innerHTML = `${titlePrefix}자리뽑기 · <b>${names.length}명</b>`;
     else $('#hudInfo').innerHTML = `${titlePrefix}당첨 <b>${winnerCount}명</b> / ${names.length}명`;
     $('#hudOrder').textContent = '도착: -';
     $('#liveToggleTxt').textContent = `0/${names.length}`;
@@ -3169,8 +4048,10 @@
         magnet: 0, swap: 0, hurdle: 0, hurdleOk: 0, firefly: 0, ice: 0, gateGo: 0, gateStop: 0, crossingHit: 0,
         good: 0, bad: 0, leadTime: 0,
       },
-      _hit: null,
+      _hit: null, _seat: null,
     }));
+    liveSeatState = null;
+    if (m === 'seat') initLiveSeatPlan(runners);
     finished = []; effects = []; items = []; hazards = [];
     buildLive();
 
@@ -3350,7 +4231,11 @@
         r.done = true; r.finishSpeed = Math.max(s, r.base); r.rank = finished.length + 1; r.time = exactT; finished.push(r);
         const isLastPicked = raceMode === 'last' && r.rank > runners.length - winnerCount;
         const isTopHl = raceMode !== 'last' && r.rank <= highlightN();
-        effects.push({ type: 'text', r, text: `${r.rank}위!`, color: isLastPicked ? '#fb7185' : isTopHl ? '#fbbf24' : '#e2e8f0', t: 0, big: true });
+        const isSeatAutoLive = raceMode === 'seat' && liveSeatState && liveSeatState.cfg.assignMode === 'auto' && liveSeatState.cfg.liveSeatCallout;
+        const isSeatDraft = raceMode === 'seat' && liveSeatState && liveSeatState.cfg.assignMode === 'draft';
+        const assignedSeat = isSeatAutoLive ? assignLiveSeatForFinisher(r) : null;
+        const finTxt = assignedSeat ? `🪑 ${assignedSeat.short}` : isSeatDraft ? `${r.rank}순위!` : `${r.rank}위!`;
+        effects.push({ type: 'text', r, text: finTxt, color: isLastPicked ? '#fb7185' : isTopHl ? '#fbbf24' : '#e2e8f0', t: 0, big: true });
         if (isTopHl || isLastPicked) SFX.finish(); else SFX.good();
         const close = exactT - lastFinishT < 0.16 && (raceMode === 'last' ? r.rank >= runners.length - winnerCount : r.rank <= highlightN() + 1);
         lastFinishT = exactT;
@@ -3358,15 +4243,23 @@
           SFX.tape(); SFX.cheer(true);
           if (!motionCalm()) { shake = Math.max(shake, 0.42); shakePhase = 0; }
           photoFinishPending = true;
-          banner(`🏆 1위 골인! ${r.name}`, 'linear-gradient(90deg,#f59e0b,#ffd54a)');
-          speak(`1위 골인! ${r.name}!`, true);
+          if (assignedSeat) {
+            banner(`🏆 1위 ${r.name} → ${assignedSeat.label}`, 'linear-gradient(90deg,#f59e0b,#ffd54a)');
+            speak(`1위 ${r.name}! ${assignedSeat.label}!`, true);
+          } else if (isSeatDraft) {
+            banner(`🏆 1순위 선택권! ${r.name}`, 'linear-gradient(90deg,#f59e0b,#ffd54a)');
+            speak(`1순위 자리 선택권! ${r.name}!`, true);
+          } else {
+            banner(`🏆 1위 골인! ${r.name}`, 'linear-gradient(90deg,#f59e0b,#ffd54a)');
+            speak(`1위 골인! ${r.name}!`, true);
+          }
         }
         else if (close) { SFX.photo(); banner('📸 사진 판독급 접전!', 'linear-gradient(90deg,#0284c7,#38bdf8)'); }
         else if (raceMode === 'pick' && r.rank === winnerCount && winnerCount < runners.length) { SFX.cheer(true); banner('🎉 당첨자 확정!', 'linear-gradient(90deg,#16a34a,#34d399)'); speak('당첨자 확정!', true); }
         else if (r.rank === runners.length) { SFX.cheer(raceMode === 'last'); banner(raceMode === 'last' ? `💣 꼴찌 확정! ${r.name}` : `👏 마지막 주자 골인! ${r.name}`, raceMode === 'last' ? 'linear-gradient(90deg,#e11d48,#fb7185)' : 'linear-gradient(90deg,#0284c7,#38bdf8)'); if (raceMode === 'last') speak(`꼴찌 확정! ${r.name}!`, true); }
         else if (isTopHl) SFX.cheer();
       });
-      $('#hudOrder').textContent = '도착: ' + finished.slice(-4).map(f => f.rank + '. ' + f.name).join('  ');
+      $('#hudOrder').textContent = '도착: ' + finished.slice(-4).map(f => f.rank + '. ' + f.name + (f._seat ? `(${f._seat.short})` : '')).join('  ');
       $('#liveToggleTxt').textContent = `${finished.length}/${runners.length}`;
 
       if (raceMode === 'pick' && finished.length >= winnerCount && finished.length < runners.length) {
@@ -4737,6 +5630,9 @@
 
   window.addEventListener('keydown', e => {
     if (e.code === 'Escape' && !e.repeat) {
+      if ($('#seatSheet').classList.contains('show')) {
+        e.preventDefault(); setSeatSheetOpen(false); return;
+      }
       if ($('#settingsSheet').classList.contains('show')) {
         e.preventDefault(); setSettingsOpen(false); return;
       }
@@ -4845,11 +5741,206 @@
     return rem;
   }
 
+  function renderSeatResult(staggerDelayByKey = null) {
+    if (!lastSeatState) return;
+    const st = lastSeatState;
+    const cfg = st.cfg;
+    const flip = !!cfg.teacherView;
+    const inDraft = st.draftQueue.length > 0;
+
+    $('#seatResultWrap').classList.add('show');
+    $('#result').classList.add('seat-wide');
+    $('#seatChalkTop').style.display = flip ? 'none' : '';
+    $('#seatChalkBottom').style.display = flip ? '' : 'none';
+    $('#seatViewToggleBtn').textContent = flip ? '🧑‍🏫 교탁 시점 (교탁 아래)' : '👀 학생 시점 (칠판 위)';
+
+    const draftBar = $('#seatDraftBar');
+    draftBar.classList.toggle('show', inDraft);
+    if (inDraft) {
+      const cur = st.draftQueue[0];
+      const rk = cur.rank || (lastRanking.indexOf(cur) + 1);
+      $('#seatDraftWho').innerHTML = `${medal(rk) || '🪑'} ${rk}순위: <b>${escapeHtml(cur.name)}</b> — 원하는 빈 책상을 누르세요!`;
+      const nextList = st.draftQueue.slice(1, 3).map(x => `${x.rank || (lastRanking.indexOf(x) + 1)}순위 ${x.name}`).join(', ');
+      $('#seatDraftSub').textContent = `착석 ${st.map.size}/${lastRanking.length}명${nextList ? ` · 다음 순서: ${nextList}` : ' · 마지막 순서!'}`;
+      $('#seatDraftUndoBtn').disabled = st.draftHistory.length === 0;
+      $('#seatMapHint').textContent = '파란 점선 빈 책상을 클릭하면 바로 착석해요';
+    } else {
+      $('#seatMapHint').textContent = st.swapKey
+        ? '바꿀 대상 자리를 한 번 더 눌러 주세요 (같은 자리 클릭 시 취소)'
+        : '두 자리를 차례로 누르면 서로 맞바꿀 수 있어요';
+    }
+
+    const grid = $('#seatResultGrid');
+    const dis = new Set(cfg.disabled || []);
+    const { colSlots, rowSlots } = buildSeatDisplayMatrix(cfg, flip, true);
+    const aisleW = cfg.preset === 'single' ? '8px' : '18px';
+    grid.style.gridTemplateColumns = colSlots.map(s => s.type === 'aisle' ? aisleW : 'minmax(64px, 1fr)').join(' ');
+    grid.innerHTML = '';
+
+    rowSlots.forEach(rs => {
+      if (rs.type === 'aisle') {
+        const sp = document.createElement('div');
+        sp.className = 'seat-aisle';
+        sp.style.gridColumn = `1 / span ${colSlots.length}`;
+        grid.appendChild(sp);
+        return;
+      }
+      colSlots.forEach(cs => {
+        if (cs.type === 'aisle') {
+          const sp = document.createElement('div');
+          sp.className = 'seat-aisle';
+          grid.appendChild(sp);
+          return;
+        }
+        const r = rs.r, c = cs.c, key = seatKey(r, c);
+        if (!isSeatStructural(cfg, r, c) || dis.has(key)) {
+          const v = document.createElement('div'); v.className = 'seat-desk void'; grid.appendChild(v);
+          return;
+        }
+        const occupant = st.map.get(key) || null;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const isOpenForDraft = inDraft && !occupant;
+        const cls = [
+          'seat-desk',
+          !occupant ? 'empty' : '',
+          isOpenForDraft ? 'draft-open' : '',
+          st.swapKey === key ? 'selected' : '',
+          (staggerDelayByKey && staggerDelayByKey.has(key)) || st.lastPopKey === key ? 'pop' : '',
+        ].filter(Boolean).join(' ');
+        btn.className = cls;
+        if (staggerDelayByKey && staggerDelayByKey.has(key)) {
+          btn.style.animationDelay = `${staggerDelayByKey.get(key)}ms`;
+        }
+        btn.dataset.seatKey = key;
+        const locTxt = seatShortLabel(cfg, r, c);
+        if (occupant) {
+          const rk = occupant.rank || (lastRanking.indexOf(occupant) + 1);
+          btn.innerHTML = `<span class="sd-loc">${escapeHtml(locTxt)}</span><span class="sd-who"><span class="dot" style="background:${occupant.color}"></span><span class="nm">${escapeHtml(occupant.name)}</span></span><span class="sd-rank">${rk}위</span>`;
+        } else {
+          btn.innerHTML = `<span class="sd-loc">${escapeHtml(locTxt)}</span><span class="sd-rank">${isOpenForDraft ? '선택' : '빈 자리'}</span>`;
+        }
+        btn.onclick = () => {
+          if (st.draftQueue.length > 0) {
+            if (occupant) { toast('이미 배정된 자리예요. 빈 책상을 선택해 주세요'); return; }
+            const runner = st.draftQueue.shift();
+            const seatObj = st.seatByKey.get(key);
+            st.map.set(key, runner);
+            runner._seat = seatObj || null;
+            st.draftHistory.push({ runner, key });
+            st.lastPopKey = key;
+            SFX.reveal();
+            if (st.draftQueue.length === 0) {
+              if (!motionCalm()) startConfetti();
+              SFX.fanfare(); SFX.cheer(true);
+              saveCurrentSeatHistory(cfg, st.map, true);
+              speak('모든 자리 배정이 완료되었습니다!', true);
+              toast('🎉 모든 학생의 자리 선택이 완료되었어요!');
+            }
+            renderSeatResult();
+            renderRankTable();
+          } else {
+            st.lastPopKey = null;
+            if (!st.swapKey) {
+              if (!occupant) { toast('이동할 학생의 자리를 먼저 눌러 주세요'); return; }
+              st.swapKey = key;
+              toast(`${occupant.name} 선택됨 · 바꿀 자리를 눌러 주세요`);
+              renderSeatResult();
+            } else if (st.swapKey === key) {
+              st.swapKey = null;
+              renderSeatResult();
+            } else {
+              const fromKey = st.swapKey;
+              const a = st.map.get(fromKey) || null;
+              const b = st.map.get(key) || null;
+              if (a) { st.map.set(key, a); a._seat = st.seatByKey.get(key) || null; } else st.map.delete(key);
+              if (b) { st.map.set(fromKey, b); b._seat = st.seatByKey.get(fromKey) || null; } else st.map.delete(fromKey);
+              st.swapKey = null;
+              st.lastPopKey = key;
+              SFX.good();
+              toast(a && b ? `🔄 ${a.name} ↔ ${b.name} 자리를 바꿨어요` : `🪑 ${a.name} 자리를 이동했어요`);
+              renderSeatResult();
+              renderRankTable();
+            }
+          }
+        };
+        grid.appendChild(btn);
+      });
+    });
+    st.lastPopKey = null;
+  }
+
+  $('#seatViewToggleBtn').onclick = () => {
+    if (!lastSeatState) return;
+    lastSeatState.cfg.teacherView = !lastSeatState.cfg.teacherView;
+    seatConfig.teacherView = lastSeatState.cfg.teacherView;
+    savePrefs();
+    renderSeatResult();
+  };
+  $('#seatSaveHistBtn').onclick = () => {
+    if (!lastSeatState) return;
+    saveCurrentSeatHistory(lastSeatState.cfg, lastSeatState.map, false);
+  };
+  $('#seatDraftUndoBtn').onclick = () => {
+    if (!lastSeatState || !lastSeatState.draftHistory.length) return;
+    const last = lastSeatState.draftHistory.pop();
+    lastSeatState.map.delete(last.key);
+    last.runner._seat = null;
+    lastSeatState.draftQueue.unshift(last.runner);
+    renderSeatResult();
+    renderRankTable();
+    toast(`${last.runner.name} 선택을 되돌렸어요`);
+  };
+  $('#seatDraftAutoBtn').onclick = () => {
+    if (!lastSeatState || !lastSeatState.draftQueue.length) return;
+    const st = lastSeatState;
+    const remaining = st.draftQueue.slice();
+    const usedKeys = new Set(st.map.keys());
+    const freeSeats = getActiveSeats(st.cfg).filter(s => !usedKeys.has(s.key));
+    const avoidMap = buildAvoidMap(st.cfg);
+    const usePrev = st.cfg.avoidPrev && seatPrevHistory ? seatPrevHistory : null;
+    const prevSeat = usePrev && usePrev.seatByName ? usePrev.seatByName : null;
+    const prevBuds = usePrev && Array.isArray(usePrev.buddies) ? new Set(usePrev.buddies) : null;
+    const pool = getSeatPoolForRunners(st.cfg, freeSeats, remaining.length);
+    const placed = [...st.map.entries()].map(([k, rr]) => ({ r: rr, s: st.seatByKey.get(k) })).filter(x => x.s);
+    remaining.forEach(r => {
+      if (!pool.length) return;
+      const avSet = avoidMap.get(r.name);
+      let bestSc = Infinity, bestCands = [];
+      for (let i = 0; i < pool.length; i++) {
+        const s = pool[i];
+        let sc = 0;
+        if (prevSeat && prevSeat[r.name] === s.key) sc += 25;
+        for (let j = 0; j < placed.length; j++) {
+          const p = placed[j];
+          if (avSet && avSet.has(p.r.name)) sc += seatPairPenalty(st.cfg, s, p.s);
+          if (prevBuds && seatAreBuddies(st.cfg, s, p.s) && prevBuds.has(canonicalPair(r.name, p.r.name))) sc += 40;
+        }
+        if (sc < bestSc) { bestSc = sc; bestCands = [i]; }
+        else if (sc === bestSc) bestCands.push(i);
+      }
+      const idx = bestCands[Math.floor(Math.random() * bestCands.length)];
+      const chosen = pool.splice(idx, 1)[0];
+      st.map.set(chosen.key, r);
+      r._seat = chosen;
+      placed.push({ r, s: chosen });
+    });
+    st.draftQueue = [];
+    st.draftHistory = [];
+    if (!motionCalm()) startConfetti();
+    SFX.fanfare(); SFX.cheer(true);
+    saveCurrentSeatHistory(st.cfg, st.map, true);
+    renderSeatResult();
+    renderRankTable();
+    toast('남은 인원을 모두 자동 배정했어요');
+  };
+
   function renderRankTable() {
     const tbl = $('#rankTable');
     const q = ($('#rankSearch').value || '').trim().toLowerCase();
     const isLast = raceMode === 'last';
     const isTeam = raceMode === 'team';
+    const isSeat = raceMode === 'seat';
     const html = lastRanking.map((r, i) => {
       const rank = i + 1;
       const isPicked = raceMode === 'pick' ? i < winnerCount : isLast ? i >= lastRanking.length - winnerCount : i < 3;
@@ -4859,11 +5950,15 @@
         'ri',
         raceMode === 'pick' && i < winnerCount ? 'w' : '',
         isLast && i >= lastRanking.length - winnerCount ? 'last-w' : '',
-        !isLast && !isTeam && i < 3 ? 'r' + rank : '',
+        !isLast && !isTeam && !isSeat && i < 3 ? 'r' + rank : '',
       ].filter(Boolean).join(' ');
       const st = r.done ? (r.time != null ? r.time.toFixed(2) + '초' : '완주') : Math.round(clamp(r.z / TRACK_LEN, 0, 1) * 100) + '%';
       const tc = isTeam && r._team ? TEAM_COLORS[(r._team - 1) % TEAM_COLORS.length] : '';
-      const tag = tc ? `<span class="tag" style="background:${tc}24;color:#0f172a;border:1px solid ${tc}66">${r._team}모둠</span>` : '';
+      const tag = tc
+        ? `<span class="tag" style="background:${tc}24;color:#0f172a;border:1px solid ${tc}66">${r._team}모둠</span>`
+        : isSeat && r._seat
+          ? `<span class="tag" style="background:var(--sky-soft);color:#0369a1;border:1px solid #bae6fd">${escapeHtml(r._seat.label)}</span>`
+          : '';
       return `<div class="${cls}" style="animation-delay:${Math.min(i, 24) * 0.02}s"><span class="n">${rank}위</span><span class="dot" style="background:${r.color}"></span><span class="nm">${escapeHtml(r.name)}</span>${tag}<span class="s">${st}</span></div>`;
     }).join('');
     tbl.innerHTML = html || '<div style="padding:18px;color:var(--muted);font-size:13px;">검색 결과가 없어요.</div>';
@@ -4916,6 +6011,8 @@
     const wb = $('#winnersBox'), tbl = $('#rankTable'), pod = $('#podium'), tg = $('#teamGrid'), hl = $('#highlights');
     wb.innerHTML = '<div class="drum">두구두구두구…</div>'; wb.style.display = '';
     tbl.innerHTML = ''; pod.innerHTML = ''; tg.innerHTML = ''; tg.classList.remove('show');
+    $('#seatResultWrap').classList.remove('show'); $('#seatDraftBar').classList.remove('show');
+    $('#result').classList.remove('seat-wide');
     hl.innerHTML = ''; hl.classList.remove('show');
     $('#photoFinishBox').classList.remove('show');
     $('#photoFinishImg').classList.remove('zoomed');
@@ -4933,15 +6030,41 @@
     lastRanking = ranking; resultTime = new Date();
     ranking.forEach(r => { r._team = 0; });
     lastTeams = raceMode === 'team' ? buildTeams(ranking) : [];
+    lastSeatState = null;
+
+    if (raceMode === 'seat') {
+      const cfg = liveSeatState ? liveSeatState.cfg : sanitizeSeatConfig(JSON.parse(JSON.stringify(seatConfig)));
+      const active = getActiveSeats(cfg);
+      const seatByKey = new Map(active.map(s => [s.key, s]));
+      if (cfg.assignMode === 'draft') {
+        const map = new Map();
+        const pinnedRunners = new Set();
+        ranking.forEach(r => { r._seat = null; });
+        Object.entries(cfg.pins || {}).forEach(([k, nm]) => {
+          if (!seatByKey.has(k)) return;
+          const r = ranking.find(x => x.name === nm && !pinnedRunners.has(x));
+          if (r) { map.set(k, r); r._seat = seatByKey.get(k); pinnedRunners.add(r); }
+        });
+        const draftQueue = ranking.filter(r => !pinnedRunners.has(r));
+        lastSeatState = { cfg, map, seatByKey, draftQueue, draftHistory: [], swapKey: null, lastPopKey: null };
+      } else {
+        const useLive = liveSeatState && liveSeatState.cfg.liveSeatCallout ? liveSeatState.map : null;
+        const { map } = allocateSeats(ranking, cfg, seatPrevHistory, useLive);
+        lastSeatState = { cfg, map, seatByKey, draftQueue: [], draftHistory: [], swapKey: null, lastPopKey: null };
+        saveCurrentSeatHistory(cfg, map, true);
+      }
+    }
 
     // 오늘 추첨 기록 저장 (당첨·꼴찌 이름 포함해 날짜별 localStorage 영속화)
     const picked = getPickedRunners(ranking);
     const roundSummary = raceMode === 'team'
       ? `${lastTeams.length}개 모둠 편성 (${ranking.length}명)`
-      : picked.length
-        ? picked.map(r => r.name).join(', ')
-        : ranking.slice(0, 3).map((r, i) => `${i + 1}위 ${r.name}`).join(' · ');
-    const roundLabel = raceTitle || ({ pick: '당첨자', order: '순서', last: '꼴찌', team: '모둠' }[raceMode]);
+      : raceMode === 'seat'
+        ? `${(SEAT_PRESETS[lastSeatState.cfg.preset] || SEAT_PRESETS.pairs).name} 자리배정 (${ranking.length}명)`
+        : picked.length
+          ? picked.map(r => r.name).join(', ')
+          : ranking.slice(0, 3).map((r, i) => `${i + 1}위 ${r.name}`).join(' · ');
+    const roundLabel = raceTitle || ({ pick: '당첨자', order: '순서', last: '꼴찌', team: '모둠', seat: '자리뽑기' }[raceMode]);
     sessionHistory.push({
       round: sessionHistory.length + 1,
       mode: raceMode,
@@ -5013,6 +6136,13 @@
         if (topNames) speak(`최종 순위! ${topNames}!`, true);
       } else if (raceMode === 'team') {
         speak(`${lastTeams.length}개 모둠 편성이 완료되었습니다!`, true);
+      } else if (raceMode === 'seat') {
+        if (lastSeatState && lastSeatState.draftQueue.length > 0) {
+          const first = lastSeatState.draftQueue[0];
+          speak(`자리 선택 순서가 정해졌습니다! 1순위 ${first.name}, 원하는 자리를 선택하세요!`, true);
+        } else {
+          speak('교실 자리 배정이 완료되었습니다!', true);
+        }
       } else if (raceMode === 'last') {
         const namesTxt = picked.slice(0, 5).map(r => r.name).join(', ') + (picked.length > 5 ? ` 외 ${picked.length - 5}명` : '');
         speak(`꼴찌 당첨자는 ${namesTxt} 입니다!`, true);
@@ -5026,8 +6156,12 @@
       clearInterval(drumTimer); revealTimers.forEach(clearTimeout); revealTimers = [];
       $('#result').classList.toggle('instant', !!instant);
       wb.innerHTML = ''; pod.innerHTML = ''; tg.innerHTML = '';
-      if (!motionCalm()) startConfetti();
-      SFX.fanfare(); SFX.cheer(true);
+      if (!(raceMode === 'seat' && lastSeatState && lastSeatState.draftQueue.length > 0)) {
+        if (!motionCalm()) startConfetti();
+        SFX.fanfare(); SFX.cheer(true);
+      } else {
+        SFX.reveal();
+      }
       speakSummary();
 
       if (raceMode === 'order') {
@@ -5059,6 +6193,22 @@
           `<div class="team-box"><div class="team-head"><span style="display:inline-flex;align-items:center;gap:6px;color:var(--text)"><span class="dot" style="background:${t.color}"></span>${t.num}모둠</span><span style="color:var(--muted);font-size:12px;">${t.members.length}명</span></div><div class="team-members">${t.members.map(m => `<span class="team-member"><span class="dot" style="background:${m.color}"></span>${escapeHtml(m.name)}</span>`).join('')}</div></div>`
         ).join('');
         tg.classList.add('show');
+        renderHighlightsAndTable();
+      } else if (raceMode === 'seat' && lastSeatState) {
+        wb.style.display = 'none';
+        const cfg = lastSeatState.cfg;
+        const meta = SEAT_PRESETS[cfg.preset] || SEAT_PRESETS.pairs;
+        const inDraft = lastSeatState.draftQueue.length > 0;
+        $('#resultTitle').textContent = inDraft ? `${titlePrefix}자리 선택 순서 확정!` : `${titlePrefix}교실 자리 배정 완료`;
+        $('#resultSub').textContent = inDraft
+          ? `${meta.name} · 1순위부터 원하는 빈 책상을 직접 골라 주세요`
+          : `${meta.name} · 참가자 ${ranking.length}명 (${({ random: '완주 순 랜덤 착석', front: '앞줄→뒷줄', back: '뒷줄→앞줄' })[cfg.fillRule] || '자동 착석'})`;
+        let stagger = null;
+        if (!instant && !inDraft && !reducedMotion()) {
+          stagger = new Map();
+          ranking.forEach((r, idx) => { if (r._seat) stagger.set(r._seat.key, Math.min(idx, 35) * 32); });
+        }
+        renderSeatResult(stagger);
         renderHighlightsAndTable();
       } else if (raceMode === 'last') {
         wb.style.display = '';
@@ -5117,7 +6267,7 @@
   const pad2 = n => String(n).padStart(2, '0');
   function resultData() {
     const t = resultTime || new Date();
-    const pick = raceMode === 'pick', last = raceMode === 'last', team = raceMode === 'team';
+    const pick = raceMode === 'pick', last = raceMode === 'last', team = raceMode === 'team', seat = raceMode === 'seat';
     const total = lastRanking.length;
     const rows = lastRanking.map((r, i) => {
       const rank = i + 1;
@@ -5125,19 +6275,24 @@
       if (pick) note = i < winnerCount ? '당첨' : '';
       else if (last) note = i >= total - winnerCount ? '꼴찌 당첨' : '';
       else if (team) note = r._team ? `${r._team}모둠` : '';
+      else if (seat) note = r._seat ? r._seat.label : '';
       else note = i < 3 ? ['1등', '2등', '3등'][i] : '';
       const timeStr = r.time != null ? r.time.toFixed(2) + '초' : `${Math.round(clamp(r.z / TRACK_LEN, 0, 1) * 100)}% (미완주)`;
       return { rank, name: r.name, time: timeStr, note, team: r._team || 0 };
     });
+    const seatMeta = seat && lastSeatState ? (SEAT_PRESETS[lastSeatState.cfg.preset] || SEAT_PRESETS.pairs) : null;
+    const seatViewLabel = seat && lastSeatState ? (lastSeatState.cfg.teacherView ? '교탁 시점' : '학생 시점') : '';
     const modeLabel = pick ? `당첨자 뽑기 (${winnerCount}명)`
       : last ? `꼴찌 뽑기 (${winnerCount}명)`
       : team ? `모둠 편성 (${lastTeams.length}모둠 · ${teamAssign === 'snake' ? '스네이크' : '순차'})`
+      : seat ? `자리뽑기 (${seatMeta ? seatMeta.name : '교실'} · ${seatViewLabel})`
       : '순서 뽑기 (전체 순위)';
     const title = raceTitle || '달리기 뽑기';
-    const docTitle = raceTitle ? `${raceTitle} - 달리기 뽑기 결과` : '달리기 뽑기 결과';
+    const docTitle = raceTitle ? `${raceTitle} - ${seat ? '교실 자리표' : '달리기 뽑기 결과'}` : (seat ? '교실 자리표' : '달리기 뽑기 결과');
     const pickedRows = pick ? rows.slice(0, winnerCount) : last ? rows.slice(-winnerCount).reverse() : rows.slice(0, 3);
     return {
-      mode: raceMode, pick, last, team, title, docTitle, rows, pickedRows, teams: lastTeams,
+      mode: raceMode, pick, last, team, seat, seatState: seat ? lastSeatState : null,
+      title, docTitle, rows, pickedRows, teams: lastTeams,
       total, winners: (pick || last) ? winnerCount : 0, modeLabel,
       dateStr: `${t.getFullYear()}-${pad2(t.getMonth() + 1)}-${pad2(t.getDate())} ${pad2(t.getHours())}:${pad2(t.getMinutes())}`,
       fileStamp: `${t.getFullYear()}${pad2(t.getMonth() + 1)}${pad2(t.getDate())}_${pad2(t.getHours())}${pad2(t.getMinutes())}`,
@@ -5146,9 +6301,29 @@
   }
   const fileName = (d, ext) => {
     const safe = (raceTitle || '달리기뽑기').replace(/[\\/:*?"<>|]/g, '').replace(/\s+/g, '_').slice(0, 24) || '달리기뽑기';
-    return `${safe}_결과_${d.fileStamp}.${ext}`;
+    return `${safe}_${d.seat ? '자리표' : '결과'}_${d.fileStamp}.${ext}`;
   };
   const xmlEsc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[c]));
+
+  function buildSeatExportGrid(st) {
+    const cfg = st.cfg, flip = !!cfg.teacherView;
+    const dis = new Set(cfg.disabled || []);
+    const { colSlots, rowSlots } = buildSeatDisplayMatrix(cfg, flip, true);
+    const gridRows = rowSlots.map(rs => {
+      if (rs.type === 'aisle') return { aisle: true, cells: colSlots.map(() => ({ kind: 'aisle', text: '' })) };
+      return {
+        aisle: false,
+        cells: colSlots.map(cs => {
+          if (cs.type === 'aisle') return { kind: 'aisle', text: '' };
+          const key = seatKey(rs.r, cs.c);
+          if (!isSeatStructural(cfg, rs.r, cs.c) || dis.has(key)) return { kind: 'void', text: '' };
+          const occ = st.map.get(key) || null;
+          return { kind: occ ? 'seat' : 'empty', text: occ ? occ.name : '', label: seatShortLabel(cfg, rs.r, cs.c), runner: occ };
+        }),
+      };
+    });
+    return { flip, colSlots, rowSlots, gridRows };
+  }
 
   function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2000); }
   function download(blob, name) {
@@ -5166,6 +6341,16 @@
       lines.push('[모둠 편성]');
       d.teams.forEach(t => lines.push(`${t.num}모둠: ${t.members.map(m => m.name).join(', ')}`));
       lines.push('');
+    } else if (d.seat && d.seatState) {
+      const g = buildSeatExportGrid(d.seatState);
+      lines.push(`[교실 자리표 · ${g.flip ? '교탁 시점' : '학생 시점'}]`);
+      if (!g.flip) lines.push('======== 칠 판 · 교 탁 ========');
+      g.gridRows.forEach(row => {
+        if (row.aisle) { lines.push(''); return; }
+        lines.push(row.cells.map(c => c.kind === 'aisle' ? ' | ' : c.kind === 'void' ? '      ' : `[${c.text || '빈자리'}]`).join(' '));
+      });
+      if (g.flip) lines.push('======== 칠 판 · 교 탁 ========');
+      lines.push('');
     }
     lines.push('[전체 순위]');
     d.rows.forEach(r => lines.push(`${r.rank}위  ${r.name}  ${r.time}${r.note ? '  ★' + r.note : ''}`));
@@ -5180,8 +6365,21 @@
       lines.push('## 👥 모둠 편성', '');
       d.teams.forEach(t => lines.push(`- **${t.num}모둠 (${t.members.length}명):** ${t.members.map(m => md(m.name)).join(', ')}`));
       lines.push('');
+    } else if (d.seat && d.seatState) {
+      const g = buildSeatExportGrid(d.seatState);
+      lines.push(`## 🪑 교실 자리표 (${g.flip ? '교탁 시점' : '학생 시점'})`, '');
+      if (!g.flip) lines.push('> **칠 판 · 교 탁**', '');
+      const colCnt = g.colSlots.length;
+      lines.push('| ' + g.colSlots.map((cs, i) => cs.type === 'aisle' ? ' ' : `${i + 1}`).join(' | ') + ' |');
+      lines.push('|' + Array(colCnt).fill(':---:').join('|') + '|');
+      g.gridRows.forEach(row => {
+        if (row.aisle) { lines.push('| ' + Array(colCnt).fill(' ').join(' | ') + ' |'); return; }
+        lines.push('| ' + row.cells.map(c => c.kind === 'seat' ? `**${md(c.text)}**` : c.kind === 'empty' ? '빈자리' : ' ').join(' | ') + ' |');
+      });
+      if (g.flip) lines.push('', '> **칠 판 · 교 탁**');
+      lines.push('');
     }
-    lines.push('## 전체 순위', '', `| 순위 | 이름 | 기록 | ${d.team ? '모둠' : '비고'} |`, '|:---:|---|:---:|:---:|');
+    lines.push('## 전체 순위', '', `| 순위 | 이름 | 기록 | ${d.team ? '모둠' : d.seat ? '자리' : '비고'} |`, '|:---:|---|:---:|:---:|');
     d.rows.forEach(r => lines.push(`| ${r.rank} | ${md(r.name)} | ${r.time} | ${md(r.note)} |`));
     return lines.join('\n') + '\n';
   }
@@ -5223,36 +6421,53 @@
     return new Blob([...out, ...central, end.buffer], { type });
   }
 
+  function xlCol(idx) {
+    let s = '', n = idx + 1;
+    while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); }
+    return s;
+  }
   function makeXlsx(d) {
     const cell = (ref, v, s = 0) => typeof v === 'number'
       ? `<c r="${ref}" s="${s}"><v>${v}</v></c>`
       : `<c r="${ref}" t="inlineStr" s="${s}"><is><t xml:space="preserve">${xmlEsc(v)}</t></is></c>`;
     const rows = [];
-    const add = (cells) => { const r = rows.length + 1; rows.push(`<row r="${r}">${cells.map(([v, s], i) => cell('ABCD'[i] + r, v, s)).join('')}</row>`); };
+    const add = (cells) => { const r = rows.length + 1; rows.push(`<row r="${r}">${cells.map(([v, s], i) => cell(xlCol(i) + r, v, s)).join('')}</row>`); };
     add([[d.docTitle, 1]]);
     add([['모드', 0], [d.modeLabel, 0]]);
     add([['일시', 0], [d.dateStr, 0]]);
     add([['참가자', 0], [`${d.total}명`, 0]]);
+    let colXml = '<col min="1" max="1" width="12" customWidth="1"/><col min="2" max="2" width="32" customWidth="1"/><col min="3" max="3" width="12" customWidth="1"/><col min="4" max="4" width="16" customWidth="1"/>';
     if (d.team) {
       add([]);
       add([['모둠', 2], ['구성원', 2], ['인원', 2]]);
       d.teams.forEach(t => add([[`${t.num}모둠`, 3], [t.members.map(m => m.name).join(', '), 0], [`${t.members.length}명`, 0]]));
+    } else if (d.seat && d.seatState) {
+      const g = buildSeatExportGrid(d.seatState);
+      colXml = g.colSlots.map((cs, i) => `<col min="${i + 1}" max="${i + 1}" width="${cs.type === 'aisle' ? 3.5 : 15}" customWidth="1"/>`).join('');
+      const chalkRow = g.colSlots.map((_, i) => [i === Math.floor(g.colSlots.length / 2) ? '칠 판 · 교 탁' : '', 2]);
+      add([]);
+      if (!g.flip) add(chalkRow);
+      g.gridRows.forEach(gr => {
+        if (gr.aisle) { add([]); return; }
+        add(gr.cells.map(c => c.kind === 'seat' ? [c.text, 3] : c.kind === 'empty' ? ['(빈자리)', 4] : ['', 0]));
+      });
+      if (g.flip) add(chalkRow);
     }
     add([]);
     const headRow = rows.length + 1;
-    add([['순위', 2], ['이름', 2], ['기록', 2], [d.team ? '모둠' : '비고', 2]]);
-    d.rows.forEach(r => { const s = (!d.team && r.note) ? 3 : 0; add([[r.rank, s], [r.name, s], [r.time, s], [r.note, s]]); });
+    add([['순위', 2], ['이름', 2], ['기록', 2], [d.team ? '모둠' : d.seat ? '자리' : '비고', 2]]);
+    d.rows.forEach(r => { const s = (!d.team && !d.seat && r.note) ? 3 : 0; add([[r.rank, s], [r.name, s], [r.time, s], [r.note, s]]); });
     const sheet = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols><col min="1" max="1" width="12" customWidth="1"/><col min="2" max="2" width="32" customWidth="1"/><col min="3" max="3" width="12" customWidth="1"/><col min="4" max="4" width="12" customWidth="1"/></cols><sheetData>${rows.join('')}</sheetData><autoFilter ref="A${headRow}:D${headRow + d.rows.length}"/></worksheet>`;
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols>${colXml}</cols><sheetData>${rows.join('')}</sheetData><autoFilter ref="A${headRow}:D${headRow + d.rows.length}"/></worksheet>`;
     const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="3"><font><sz val="11"/><name val="맑은 고딕"/></font><font><b/><sz val="16"/><name val="맑은 고딕"/></font><font><b/><sz val="11"/><name val="맑은 고딕"/></font></fonts><fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE0F2FE"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFF1B8"/></patternFill></fill></fills><borders count="2"><border/><border><left style="thin"><color rgb="FFBBBBBB"/></left><right style="thin"><color rgb="FFBBBBBB"/></right><top style="thin"><color rgb="FFBBBBBB"/></top><bottom style="thin"><color rgb="FFBBBBBB"/></bottom></border></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="4"><xf/><xf fontId="1" applyFont="1"/><xf fontId="2" fillId="2" borderId="1" applyFont="1" applyFill="1" applyBorder="1"><alignment horizontal="center"/></xf><xf fontId="2" fillId="3" borderId="1" applyFont="1" applyFill="1" applyBorder="1"/></cellXfs></styleSheet>`;
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="3"><font><sz val="11"/><name val="맑은 고딕"/></font><font><b/><sz val="16"/><name val="맑은 고딕"/></font><font><b/><sz val="11"/><name val="맑은 고딕"/></font></fonts><fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE0F2FE"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFF1B8"/></patternFill></fill></fills><borders count="2"><border/><border><left style="thin"><color rgb="FFBBBBBB"/></left><right style="thin"><color rgb="FFBBBBBB"/></right><top style="thin"><color rgb="FFBBBBBB"/></top><bottom style="thin"><color rgb="FFBBBBBB"/></bottom></border></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="5"><xf/><xf fontId="1" applyFont="1"/><xf fontId="2" fillId="2" borderId="1" applyFont="1" applyFill="1" applyBorder="1"><alignment horizontal="center"/></xf><xf fontId="2" fillId="3" borderId="1" applyFont="1" applyFill="1" applyBorder="1"><alignment horizontal="center"/></xf><xf borderId="1" applyBorder="1"><alignment horizontal="center"/></xf></cellXfs></styleSheet>`;
     return makeZip([
       { name: '[Content_Types].xml', data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>` },
       { name: '_rels/.rels', data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>` },
       { name: 'xl/workbook.xml', data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="결과" sheetId="1" r:id="rId1"/></sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">'결과'!$A$${headRow}:$D$${headRow + d.rows.length}</definedName></definedNames></workbook>` },
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="${d.seat ? '자리표' : '결과'}" sheetId="1" r:id="rId1"/></sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">'${d.seat ? '자리표' : '결과'}'!$A$${headRow}:$D$${headRow + d.rows.length}</definedName></definedNames></workbook>` },
       { name: 'xl/_rels/workbook.xml.rels', data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>` },
       { name: 'xl/worksheets/sheet1.xml', data: sheet },
@@ -5264,17 +6479,33 @@
     const tpl = id => document.getElementById('hwpx-' + id).textContent;
     let pid = 1000;
     const nid = () => String(++pid);
-    const para = (text, cp = 0) => `<hp:p id="${nid()}" paraPrIDRef="0" styleIDRef="0" pageBreak="0" columnBreak="0" merged="0"><hp:run charPrIDRef="${cp}"><hp:t>${xmlEsc(text)}</hp:t></hp:run></hp:p>`;
-    const widths = [6000, 20520, 8000, 8000];
-    const cell = (text, c, r, head, hl) => `<hp:tc name="" header="0" hasMargin="0" protect="0" editable="0" dirty="1" borderFillIDRef="${head || hl ? 4 : 3}"><hp:subList id="" textDirection="HORIZONTAL" lineWrap="BREAK" vertAlign="CENTER" linkListIDRef="0" linkListNextIDRef="0" textWidth="0" textHeight="0" hasTextRef="0" hasNumRef="0"><hp:p paraPrIDRef="0" styleIDRef="0" pageBreak="0" columnBreak="0" merged="0" id="${nid()}"><hp:run charPrIDRef="${head || hl ? 8 : 0}"><hp:t>${xmlEsc(text)}</hp:t></hp:run></hp:p></hp:subList><hp:cellAddr colAddr="${c}" rowAddr="${r}"/><hp:cellSpan colSpan="1" rowSpan="1"/><hp:cellSz width="${widths[c]}" height="282"/><hp:cellMargin left="510" right="510" top="141" bottom="141"/></hp:tc>`;
-    const table = [['순위', '이름', '기록', d.team ? '모둠' : '비고']].concat(d.rows.map(r => [r.rank + '위', r.name, r.time, r.note]));
-    const trs = table.map((row, ri) => `<hp:tr>${row.map((v, ci) => cell(v, ci, ri, ri === 0, ri > 0 && !d.team && !!d.rows[ri - 1].note)).join('')}</hp:tr>`).join('');
-    const tbl = `<hp:p id="${nid()}" paraPrIDRef="0" styleIDRef="0" pageBreak="0" columnBreak="0" merged="0"><hp:run charPrIDRef="0"><hp:tbl id="${nid()}" zOrder="0" numberingType="TABLE" textWrap="TOP_AND_BOTTOM" textFlow="BOTH_SIDES" lock="0" dropcapstyle="None" pageBreak="CELL" repeatHeader="0" rowCnt="${table.length}" colCnt="4" cellSpacing="0" borderFillIDRef="3" noAdjust="0"><hp:sz width="42520" widthRelTo="ABSOLUTE" height="${282 * table.length}" heightRelTo="ABSOLUTE" protect="0"/><hp:pos treatAsChar="1" affectLSpacing="0" flowWithText="1" allowOverlap="0" holdAnchorAndSO="0" vertRelTo="PARA" horzRelTo="COLUMN" vertAlign="TOP" horzAlign="LEFT" vertOffset="0" horzOffset="0"/><hp:outMargin left="0" right="0" top="0" bottom="0"/><hp:inMargin left="510" right="510" top="141" bottom="141"/>${trs}</hp:tbl></hp:run></hp:p>`;
+    const para = (text, cp = 0) => `<hp:p id="${nid()}" paraPrIDRef="0" styleIDRef="0" pageBreak="0" columnBreak="0" merged="0"><hp:run charPrIDRef="${cp}"><hp:t>${xmlEsc(text)}</t></hp:run></hp:p>`;
+    const buildTbl = (tableRows, colWidths, rowH = 282, cellBorderFn = null) => {
+      const totalW = colWidths.reduce((a, b) => a + b, 0);
+      const trs = tableRows.map((row, ri) => `<hp:tr>${row.map((v, ci) => {
+        const bf = cellBorderFn ? cellBorderFn(ri, ci, v) : (ri === 0 ? 4 : 3);
+        const cp = bf === 4 ? 8 : 0;
+        return `<hp:tc name="" header="0" hasMargin="0" protect="0" editable="0" dirty="1" borderFillIDRef="${bf}"><hp:subList id="" textDirection="HORIZONTAL" lineWrap="BREAK" vertAlign="CENTER" linkListIDRef="0" linkListNextIDRef="0" textWidth="0" textHeight="0" hasTextRef="0" hasNumRef="0"><hp:p paraPrIDRef="0" styleIDRef="0" pageBreak="0" columnBreak="0" merged="0" id="${nid()}"><hp:run charPrIDRef="${cp}"><hp:t>${xmlEsc(v)}</hp:t></hp:run></hp:p></hp:subList><hp:cellAddr colAddr="${ci}" rowAddr="${ri}"/><hp:cellSpan colSpan="1" rowSpan="1"/><hp:cellSz width="${colWidths[ci]}" height="${rowH}"/><hp:cellMargin left="260" right="260" top="141" bottom="141"/></hp:tc>`;
+      }).join('')}</hp:tr>`).join('');
+      return `<hp:p id="${nid()}" paraPrIDRef="0" styleIDRef="0" pageBreak="0" columnBreak="0" merged="0"><hp:run charPrIDRef="0"><hp:tbl id="${nid()}" zOrder="0" numberingType="TABLE" textWrap="TOP_AND_BOTTOM" textFlow="BOTH_SIDES" lock="0" dropcapstyle="None" pageBreak="CELL" repeatHeader="0" rowCnt="${tableRows.length}" colCnt="${colWidths.length}" cellSpacing="0" borderFillIDRef="3" noAdjust="0"><hp:sz width="${totalW}" widthRelTo="ABSOLUTE" height="${rowH * tableRows.length}" heightRelTo="ABSOLUTE" protect="0"/><hp:pos treatAsChar="1" affectLSpacing="0" flowWithText="1" allowOverlap="0" holdAnchorAndSO="0" vertRelTo="PARA" horzRelTo="COLUMN" vertAlign="TOP" horzAlign="LEFT" vertOffset="0" horzOffset="0"/><hp:outMargin left="0" right="0" top="0" bottom="0"/><hp:inMargin left="260" right="260" top="141" bottom="141"/>${trs}</hp:tbl></hp:run></hp:p>`;
+    };
     const body = [para(d.docTitle, 7), para(`모드: ${d.modeLabel}`), para(`일시: ${d.dateStr}`), para(`참가자: ${d.total}명`)];
     if (d.pick) body.push(para(`당첨자: ${d.pickedRows.map(r => r.name).join(', ')}`, 8));
     else if (d.last) body.push(para(`꼴찌 당첨: ${d.pickedRows.map(r => r.name).join(', ')}`, 8));
     else if (d.team) d.teams.forEach(t => body.push(para(`${t.num}모둠: ${t.members.map(m => m.name).join(', ')}`, 8)));
-    body.push(para(''), tbl);
+    else if (d.seat && d.seatState) {
+      const g = buildSeatExportGrid(d.seatState);
+      const unitSum = g.colSlots.reduce((acc, cs) => acc + (cs.type === 'aisle' ? 0.32 : 1), 0);
+      const seatWidths = g.colSlots.map(cs => Math.max(1200, Math.round(42520 * (cs.type === 'aisle' ? 0.32 : 1) / unitSum)));
+      const seatRows = g.gridRows.filter(r => !r.aisle).map(r => r.cells.map(c => c.kind === 'seat' ? c.text : c.kind === 'empty' ? '(빈자리)' : ''));
+      const seatKinds = g.gridRows.filter(r => !r.aisle).map(r => r.cells.map(c => c.kind));
+      body.push(para(''));
+      if (!g.flip) body.push(para('【 칠 판 · 교 탁 】', 8));
+      body.push(buildTbl(seatRows, seatWidths, 680, (ri, ci) => seatKinds[ri][ci] === 'seat' ? 4 : seatKinds[ri][ci] === 'empty' ? 3 : 1));
+      if (g.flip) body.push(para('【 칠 판 · 교 탁 】', 8));
+    }
+    const rankTable = [['순위', '이름', '기록', d.team ? '모둠' : d.seat ? '자리' : '비고']].concat(d.rows.map(r => [r.rank + '위', r.name, r.time, r.note]));
+    body.push(para(''), buildTbl(rankTable, [6000, 18520, 8000, 10000], 282, (ri) => (ri === 0 || (ri > 0 && !d.team && !d.seat && !!d.rows[ri - 1].note)) ? 4 : 3));
     const section = tpl('secpre') + body.join('') + '</hs:sec>';
     return makeZip([
       { name: 'mimetype', data: 'application/hwp+zip' },
@@ -5308,7 +6539,89 @@
     if (cur) lines.push(cur.trimEnd());
     return lines.length ? lines : [''];
   }
+  function renderSeatCanvas(d) {
+    const FONT = '"Wanted Sans Variable","Wanted Sans","Pretendard Variable","Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+    const exp = buildSeatExportGrid(d.seatState);
+    const cfg = d.seatState.cfg;
+    const CW = 1400, padX = 52;
+    const aisleGap = cfg.preset === 'single' ? 18 : 34;
+    const deskGap = 12;
+    const deskCols = exp.colSlots.filter(s => s.type === 'col').length;
+    const aisleCols = exp.colSlots.filter(s => s.type === 'aisle').length;
+    const availW = CW - padX * 2 - aisleCols * aisleGap - Math.max(0, exp.colSlots.length - 1) * deskGap;
+    const deskW = Math.max(88, Math.floor(availW / Math.max(1, deskCols)));
+    const totalGridW = deskCols * deskW + aisleCols * aisleGap + Math.max(0, exp.colSlots.length - 1) * deskGap;
+    const startX = Math.round((CW - totalGridW) / 2);
+    const deskH = clamp(Math.round(deskW * 0.56), 72, 108);
+    const rowGap = 14, rowAisleH = 26;
+    const chalkH = 48;
+    const gridH = exp.gridRows.reduce((h, r, i) => h + (r.aisle ? rowAisleH : deskH) + (i > 0 ? rowGap : 0), 0);
+    const headerH = 136, topPad = 30, botPad = 42;
+    const CH = Math.max(920, headerH + topPad + chalkH + 26 + gridH + 26 + botPad);
+
+    const c = document.createElement('canvas'); c.width = CW * 2; c.height = CH * 2;
+    const g = c.getContext('2d'); g.scale(2, 2);
+    g.fillStyle = '#ffffff'; g.fillRect(0, 0, CW, CH);
+    const band = g.createLinearGradient(0, 0, CW, 0); band.addColorStop(0, '#0f172a'); band.addColorStop(1, '#1e3a8a');
+    g.fillStyle = band; g.fillRect(0, 0, CW, headerH);
+    g.fillStyle = '#fbbf24'; g.fillRect(0, headerH - 6, CW, 6);
+    g.fillStyle = '#ffffff'; g.textBaseline = 'middle'; g.textAlign = 'left';
+    g.font = `900 38px ${FONT}`; g.fillText(`🪑 ${d.docTitle}`, 48, 52);
+    g.fillStyle = '#cbd5e1'; g.font = `600 18px ${FONT}`;
+    g.fillText(`${d.modeLabel}  ·  참가자 ${d.total}명  ·  ${d.dateStr}`, 50, 98);
+
+    const drawChalk = y => {
+      const cw = 420, cx = (CW - cw) / 2;
+      g.fillStyle = '#14532d'; rr(g, cx, y, cw, chalkH, 12); g.fill();
+      g.fillStyle = '#b45309'; g.fillRect(cx + 10, exp.flip ? y : y + chalkH - 6, cw - 20, 6);
+      g.fillStyle = '#f0fdf4'; g.textAlign = 'center'; g.font = `800 20px ${FONT}`;
+      g.fillText(exp.flip ? '칠 판 · 교 탁  (교탁 시점)' : '칠 판 · 교 탁', CW / 2, y + chalkH / 2 + (exp.flip ? 2 : -2));
+    };
+
+    const contentH = chalkH + 28 + gridH;
+    let curY = headerH + Math.max(topPad, Math.round((CH - headerH - botPad - contentH) / 2));
+    if (!exp.flip) { drawChalk(curY); curY += chalkH + 28; }
+
+    exp.gridRows.forEach((gr, ri) => {
+      if (ri > 0) curY += rowGap;
+      if (gr.aisle) { curY += rowAisleH; return; }
+      let cx = startX;
+      gr.cells.forEach((cell, ci) => {
+        const slot = exp.colSlots[ci];
+        const w = slot.type === 'aisle' ? aisleGap : deskW;
+        if (cell.kind === 'seat' || cell.kind === 'empty') {
+          g.fillStyle = cell.kind === 'seat' ? '#f8fafc' : '#f1f5f9';
+          g.strokeStyle = cell.kind === 'seat' ? '#94a3b8' : '#cbd5e1';
+          g.lineWidth = 2;
+          rr(g, cx, curY, w, deskH, 14); g.fill(); g.stroke();
+          // 좌석 번호
+          g.fillStyle = '#64748b'; g.textAlign = 'center'; g.font = `700 13px ${FONT}`;
+          g.fillText(cell.label || '', cx + w / 2, curY + 19);
+          if (cell.kind === 'seat') {
+            if (cell.runner && cell.runner.color) {
+              g.fillStyle = cell.runner.color;
+              g.beginPath(); g.arc(cx + 18, curY + 18, 5.5, 0, 7); g.fill();
+            }
+            let fs = deskW >= 150 ? 28 : deskW >= 120 ? 24 : 20;
+            g.font = `800 ${fs}px ${FONT}`;
+            while (g.measureText(cell.text).width > w - 20 && fs > 13) { fs -= 2; g.font = `800 ${fs}px ${FONT}`; }
+            g.fillStyle = '#0f172a';
+            g.fillText(cell.text, cx + w / 2, curY + deskH * 0.6);
+          } else {
+            g.fillStyle = '#94a3b8'; g.font = `600 15px ${FONT}`;
+            g.fillText('빈 자리', cx + w / 2, curY + deskH * 0.6);
+          }
+        }
+        cx += w + deskGap;
+      });
+      curY += deskH;
+    });
+
+    if (exp.flip) { curY += 28; drawChalk(curY); }
+    return c;
+  }
   function renderResultCanvas(d) {
+    if (d.seat && d.seatState) return renderSeatCanvas(d);
     const FONT = '"Wanted Sans Variable","Wanted Sans","Pretendard Variable","Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
     const CW = 1200, n = d.rows.length, cols = n <= 12 ? 1 : n <= 30 ? 2 : 3, per = Math.ceil(n / cols);
     const m = document.createElement('canvas').getContext('2d');
@@ -5419,11 +6732,13 @@
     g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
   }
 
-  // 세로가 긴 결과표도 가독성 있게 여러 A4 페이지로 자동 분할하는 PDF 작성기
+  // 세로가 긴 결과표는 A4 세로 자동 분할, 가로형 자리표는 A4 가로 한 장으로 출력하는 PDF 작성기
   function makePdf(canvas) {
-    const iw = canvas.width, ih = canvas.height, PW = 595.28, PH = 841.89, M = 28;
+    const iw = canvas.width, ih = canvas.height;
+    const isLand = iw > ih * 1.15;
+    const PW = isLand ? 841.89 : 595.28, PH = isLand ? 595.28 : 841.89, M = 28;
     const contentW = PW - 2 * M, contentH = PH - 2 * M;
-    const scale = contentW / iw;
+    const scale = isLand ? Math.min(contentW / iw, contentH / ih) : (contentW / iw);
     const slicePxH = Math.max(240, Math.floor(contentH / scale));
     const toJpgBytes = cvEl => {
       const bin = atob(cvEl.toDataURL('image/jpeg', 0.92).split(',')[1]);
@@ -5460,7 +6775,7 @@
     obj(2, () => push(`<< /Type /Pages /Kids [${pageIds.map(id => `${id} 0 R`).join(' ')}] /Count ${pages.length} >>`));
     pages.forEach((pg, p) => {
       const pageId = pageIds[p], imgId = pageId + 1, cntId = pageId + 2;
-      const drawW = contentW, drawH = pg.h * scale, x = M, y = PH - M - drawH;
+      const drawW = pg.w * scale, drawH = pg.h * scale, x = (PW - drawW) / 2, y = PH - M - drawH;
       const content = `q ${drawW.toFixed(2)} 0 0 ${drawH.toFixed(2)} ${x.toFixed(2)} ${y.toFixed(2)} cm /Im0 Do Q`;
       obj(pageId, () => push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /XObject << /Im0 ${imgId} 0 R >> >> /Contents ${cntId} 0 R >>`));
       obj(imgId, () => {
@@ -5567,6 +6882,8 @@
     renderPresets();
     sessionHistory = loadJson(todayHistoryKey(), []);
     if (!Array.isArray(sessionHistory)) sessionHistory = [];
+    const prevSeatRaw = loadJson(SEAT_HIST_KEY, null);
+    seatPrevHistory = (prevSeatRaw && typeof prevSeatRaw === 'object' && prevSeatRaw.seatByName) ? prevSeatRaw : null;
     const saved = loadJson(STORAGE_KEY, null);
     if (saved && typeof saved === 'object') {
       if (typeof saved.title === 'string') titleEl.value = saved.title;
@@ -5589,6 +6906,7 @@
       trackTheme = saved.trackTheme || 'stadium';
       runnerSkin = saved.runnerSkin || 'human';
       teamAssign = saved.teamAssign || 'snake';
+      seatConfig = sanitizeSeatConfig(saved.seatConfig);
     } else {
       setMuted(false, false);
       setBgmEnabled(true, false);
@@ -5596,6 +6914,7 @@
       setSfxVolume(1.0, false);
       setTtsEnabled(false, false);
       setCalmMotion(false, false);
+      seatConfig = defaultSeatConfig();
     }
     setModeUI(mode);
     updateLengthUI(raceLength);
@@ -5605,6 +6924,7 @@
     updateSkinUI(runnerSkin);
     updateAssignUI(teamAssign);
     if (!applyShareHash(location.hash)) updateCount();
+    updateSeatSummary();
     updateSettingsSummary();
     syncFullscreenUI();
     startSetupPreview();

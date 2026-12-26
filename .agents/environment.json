@@ -1,0 +1,9 @@
+{
+  "install": "npm --prefix .. install --no-save --no-package-lock --no-audit --no-fund playwright@1.65.2 && (node -e \"const fs=require('fs'),path=require('path'),{chromium}=require(path.resolve('..','node_modules','playwright'));process.exit(fs.existsSync(chromium.executablePath())?0:1)\" || ../node_modules/.bin/playwright install chromium)",
+  "terminals": [
+    {
+      "name": "dev-server",
+      "command": "python3 -m http.server 8080 --bind 127.0.0.1 --directory .."
+    }
+  ]
+}

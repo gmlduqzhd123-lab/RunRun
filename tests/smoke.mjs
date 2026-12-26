@@ -1,5 +1,5 @@
-// 엽쌤 앱 기본 점검: 첫 화면이 열리는지, 화면 오류가 없는지, 📲 설치·📱 QR 버튼이 있는지,
-// 휴대폰(390px)에서 옆으로 넘치지 않는지 확인한다. GitHub Actions(.github/workflows/smoke.yml)에서 돌아간다.
+// 엽쌤 앱 기본 점검: 첫 화면·설치/QR 버튼·겹침/가로 넘침·경기 진행·결과 화면까지 확인한다.
+// GitHub Actions(.github/workflows/smoke.yml)에서 돌아간다.
 // 사용: SMOKE_URL=http://localhost:8080/<저장소>/ node tests/smoke.mjs
 import { chromium } from 'playwright';
 
@@ -7,28 +7,88 @@ const url = process.env.SMOKE_URL;
 if (!url) throw new Error('SMOKE_URL 이 필요합니다');
 const browser = await chromium.launch();
 const problems = [];
+
 for (const width of [390, 1280]) {
   const page = await browser.newPage({ viewport: { width, height: 800 } });
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   const res = await page.goto(url, { waitUntil: 'load' });
-  await page.waitForTimeout(1500);
+  await page.waitForTimeout(800);
   if (!res || !res.ok()) problems.push(`${width}px: 첫 화면 응답 ${res && res.status()}`);
-  if (errors.length) problems.push(`${width}px: 화면 오류 ${errors.slice(0, 3).join(' | ')}`);
-  const check = await page.evaluate(() => ({
-    title: document.title.trim(),
-    // 측정기(topcheck.cjs)와 같은 기준: 공통 속성이 없으면 버튼 글자로 찾는다
-    install: !!document.querySelector('[data-ys-install],.install-btn,#installApp,.install-button')
-      || [...document.querySelectorAll('button,a')].some(b => /앱\s?설치|📲/.test(b.textContent)),
-    qr: !!document.querySelector('[data-qr],[data-qr-btn],#qrApp,.qr-button')
-      || [...document.querySelectorAll('button,a')].some(b => /\bQR\b/i.test(b.textContent)),
-    overflow: document.documentElement.scrollWidth - innerWidth,
-  }));
+
+  const check = await page.evaluate(() => {
+    const top = document.querySelector('.ys-top')?.getBoundingClientRect();
+    const card = document.querySelector('#setup .card')?.getBoundingClientRect();
+    const topOverlap = !!(top && card && top.bottom > card.top + 1 && top.left < card.right && top.right > card.left);
+    return {
+      title: document.title.trim(),
+      install: !!document.querySelector('[data-ys-install],.install-btn,#installApp,.install-button')
+        || [...document.querySelectorAll('button,a')].some(b => /앱\s?설치|📲/.test(b.textContent)),
+      qr: !!document.querySelector('[data-qr],[data-qr-btn],#qrApp,.qr-button')
+        || [...document.querySelectorAll('button,a')].some(b => /\bQR\b/i.test(b.textContent)),
+      overflow: document.documentElement.scrollWidth - innerWidth,
+      topOverlap,
+    };
+  });
   if (!check.title) problems.push(`${width}px: 제목(<title>)이 비어 있음`);
   if (!check.install || !check.qr) problems.push(`${width}px: 📲 설치·📱 QR 버튼이 없음`);
-  if (width === 390 && check.overflow > 1) problems.push(`390px: 화면이 옆으로 ${check.overflow}px 넘침`);
+  if (width === 390 && check.overflow > 1) problems.push(`390px: 설정 화면이 옆으로 ${check.overflow}px 넘침`);
+  if (check.topOverlap) problems.push(`${width}px: 상단 설치/QR 버튼이 설정 카드와 겹침`);
+
+  // 경기 시작 → HUD/컨트롤 점검 → 결과 화면 점검
+  await page.fill('#raceTitle', '테스트 추첨');
+  await page.click('.num-chip[data-num="10"]');
+  await page.click('.len[data-len="short"]');
+  await page.click('.amt[data-amt="none"]');
+  await page.check('#fastFinish');
+  await page.click('#startBtn');
+  await page.waitForTimeout(400);
+
+  const raceCheck = await page.evaluate(() => {
+    const hud = document.querySelector('#hud');
+    const btns = [...document.querySelectorAll('#hud .hud-btn')].filter(b => getComputedStyle(b).display !== 'none');
+    const clippedBtn = btns.some(b => b.getBoundingClientRect().right > innerWidth + 1);
+    const liveCollapsed = document.querySelector('#live')?.classList.contains('collapsed');
+    return {
+      visible: getComputedStyle(document.querySelector('#game')).display === 'block',
+      overflow: document.documentElement.scrollWidth - innerWidth,
+      clippedBtn,
+      liveCollapsed,
+      hasHud: !!hud,
+    };
+  });
+  if (!raceCheck.visible) problems.push(`${width}px: 경기 화면이 열리지 않음`);
+  if (raceCheck.overflow > 1) problems.push(`${width}px: 경기 화면이 옆으로 ${raceCheck.overflow}px 넘침`);
+  if (raceCheck.clippedBtn) problems.push(`${width}px: 경기 HUD 버튼이 화면 밖으로 잘림`);
+  if (width === 390 && !raceCheck.liveCollapsed) problems.push('390px: 모바일에서 실시간 순위표가 기본 접힘 상태가 아님');
+
+  // 배속 3배 전환 후 일시정지/재개 점검
+  await page.click('#speedBtn'); // 2x
+  await page.click('#speedBtn'); // 3x
+  await page.click('#pauseBtn');
+  const pausedOpen = await page.locator('#pauseOverlay.show').isVisible();
+  if (!pausedOpen) problems.push(`${width}px: 일시정지 오버레이가 열리지 않음`);
+  await page.click('#resumeBtn');
+
+  // 빠른 종료로 결과 화면 도달 확인 (최대 15초 대기)
+  await page.waitForFunction(() => getComputedStyle(document.querySelector('#result')).display === 'flex', null, { timeout: 15000 });
+  if (await page.locator('#skipRevealBtn').isVisible()) await page.click('#skipRevealBtn');
+  await page.waitForFunction(() => getComputedStyle(document.querySelector('#resultBtns')).display === 'flex', null, { timeout: 5000 });
+
+  const resultCheck = await page.evaluate(() => ({
+    overflow: document.documentElement.scrollWidth - innerWidth,
+    rows: document.querySelectorAll('#rankTable .ri').length,
+    rerunVisible: getComputedStyle(document.querySelector('#rerunRemainingBtn')).display !== 'none',
+    titleHasCustom: document.querySelector('#resultTitle')?.textContent.includes('테스트 추첨'),
+  }));
+  if (resultCheck.overflow > 1) problems.push(`${width}px: 결과 화면이 옆으로 ${resultCheck.overflow}px 넘침`);
+  if (resultCheck.rows !== 10) problems.push(`${width}px: 결과 순위 행 수 오류 (${resultCheck.rows})`);
+  if (!resultCheck.rerunVisible) problems.push(`${width}px: 당첨자 제외 다시하기 버튼이 표시되지 않음`);
+  if (!resultCheck.titleHasCustom) problems.push(`${width}px: 사용자 추첨 제목이 결과에 반영되지 않음`);
+  if (errors.length) problems.push(`${width}px: 화면 오류 ${errors.slice(0, 3).join(' | ')}`);
   await page.close();
 }
+
 await browser.close();
 if (problems.length) { console.error('점검 실패\n- ' + problems.join('\n- ')); process.exit(1); }
-console.log('점검 통과: 첫 화면·오류 없음·설치/QR 버튼·휴대폰 가로 넘침 없음');
+console.log('점검 통과: 설정·경기·결과 화면, 반응형 레이아웃, 오류 없음 확인');

@@ -653,7 +653,7 @@
   /* ---------- 반응형 (태블릿 & 모바일) ---------- */
   @media (max-width: 860px) {
     .split-layout { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
-    .split-stage { min-height: 220px; padding: 14px 16px 16px; }
+    .split-stage { min-height: 240px; padding: 14px 16px 14px; }
     .stage-brand h1 { font-size: 24px; }
     .stage-brand p.sub { font-size: 12.5px; margin-top: 3px; }
     .stage-bottom { gap: 10px; }
@@ -663,7 +663,7 @@
     .hud-wide { display: none !important; }
   }
   @media (max-width: 560px) {
-    .split-stage { min-height: 204px; padding: 12px 14px 14px; }
+    .split-stage { min-height: 232px; padding: 12px 14px 12px; }
     .stage-brand p.sub { display: none; }
     .split-panel { padding: 14px 14px 20px; }
     .panel-body { gap: 12px; }
@@ -1166,18 +1166,39 @@
   };
   let trackTheme = 'stadium', runnerSkin = 'human';
 
-  // ====================== 설정 화면: 실제 게임풍 달리기 배경 ======================
+  // ====================== 설정 화면: 출발선 질주 오프닝 & 라이브 트랙 ======================
   // GIF 파일을 따로 쓰지 않고 캔버스로 계속 그려서 단일 HTML을 유지한다.
+  // 메인 화면을 열면 주자들이 출발선에서 READY -> GO!와 함께 힘차게 달려나가는 모습을 연출하고,
   // 게임/결과 화면에서는 rAF를 멈춰 불필요한 CPU·배터리 소모를 막는다.
   const setupCv = $('#setupBg'), setupCtx = setupCv.getContext('2d');
   let setupRafId = 0;
-  const PREVIEW_RUNNERS = Array.from({ length: 10 }, (_, i) => ({
-    lane: i, color: COLORS[i], hair: HAIR[(i * 7) % HAIR.length],
-    off: (i * 0.097 + 0.04) % 1, speed: 0.035 + (i % 4) * 0.0035, phase: i * 1.7,
+  const SETUP_LANE_COUNT = 10;
+  const SETUP_START_Z = 0.095;
+  const SETUP_LAUNCH_T = 0.52;
+  const SETUP_CYCLE_LEN = 10.6;
+  const SETUP_SCENERY_STEP = 0.24;
+  const SETUP_ITEM_POOL = [
+    { icon: '⚡', kind: 'boost' },
+    { icon: '🚀', kind: 'boost' },
+    { icon: '🍌', kind: 'trip' },
+    { icon: '🌀', kind: 'trip' },
+    { icon: '⚡', kind: 'boost' },
+    { icon: '🪨', kind: 'trip' },
+  ];
+  const SETUP_SNOW = Array.from({ length: 28 }, (_, i) => ({
+    x: (i * 0.371) % 1, y: (i * 0.613) % 1, r: 1.5 + (i % 3) * 1.1, spd: 0.09 + (i % 4) * 0.035,
   }));
-  function setupProject(lane, z, w, h) {
-    const hy = h * .36, d = 1 + z * 8.5, tw = w * 1.48 / d;
-    return { x: w / 2 + ((lane + .5) / PREVIEW_RUNNERS.length - .5) * tw, y: hy + (h - hy) / d, s: 1 / d, tw };
+
+  const SETUP_MAX_DZ = 1.165;
+  const setupHorizonY = h => h * (h < 280 ? .24 : .36);
+  const setupBaseY = h => (h < 280 ? h - 32 : h);
+  function setupProject(laneFrac, dz, w, h) {
+    const hy = setupHorizonY(h), by = setupBaseY(h), vpY = hy - (by - hy) * .11;
+    const s = 1 / (1 + Math.max(0, dz) * 7.8), tw = w * 1.44 * s;
+    return { x: w / 2 + laneFrac * tw, y: vpY + (by - vpY) * s, s, tw };
+  }
+  function setupLaneFrac(lane) {
+    return (lane + .5) / SETUP_LANE_COUNT - .5;
   }
   function setupRound(g, x, y, w, h, r) {
     r = Math.min(r, w / 2, h / 2);
@@ -1279,26 +1300,388 @@
     g.fillStyle = hair; g.beginPath(); g.arc(0, -size * 1.26, size * 0.33, Math.PI, 0); g.lineTo(size * 0.33, -size * 1.1); g.lineTo(-size * 0.33, -size * 1.1); g.fill();
     if (inMud) { g.fillStyle = '#78350f'; for (let i = 0; i < 4; i++) { g.beginPath(); g.arc((i - 1.5) * size * 0.18, -size * (0.35 + (i % 2) * 0.2), size * 0.07, 0, 7); g.fill(); } }
   }
-  function drawSetupRunner(g, r, z, t, w, h) {
-    const p = setupProject(r.lane, z, w, h), size = Math.max(7, Math.min(60, p.tw / 10 * .68));
-    const bob = runnerSkin === 'car' ? Math.abs(Math.sin(t * 20 + r.phase)) * size * .04 : Math.abs(Math.sin(t * 13 + r.phase)) * size * .16;
-    const x = p.x, y = p.y - bob;
-    g.save(); g.translate(x, y);
-    g.globalAlpha = Math.min(1, z * 10, (1 - z) * 12);
-    g.fillStyle = 'rgba(0,0,0,.24)'; g.beginPath(); g.ellipse(0, bob + 2, size * .46, size * .14, 0, 0, 7); g.fill();
-    const leg = Math.sin(t * 13 + r.phase) * size * .28;
-    drawCharacterBody(g, runnerSkin, r.color, r.hair, r.lane + 1, size, leg, leg * 0.85, false, r.lane);
-    if (size > 16) {
-      const label = `${r.lane + 1}번`;
-      const loff = runnerSkin === 'animal' ? 2.02 : 1.78;
-      g.font = `700 ${Math.max(9, size * .28)}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
-      const lw = g.measureText(label).width + 10;
-      g.fillStyle = 'rgba(255,255,255,.94)'; setupRound(g, -lw / 2, -size * loff, lw, size * .36 + 5, 5); g.fill();
-      g.fillStyle = '#0f172a'; g.fillText(label, 0, -size * loff + (size * .36 + 5) / 2);
+
+  const setupSim = {
+    t: 0,
+    worldT: 0,
+    camZ: 0,
+    camV: 0,
+    lastNow: 0,
+    launched: false,
+    finishZ: 0,
+    finishedBurst: false,
+    cycle: 0,
+    runners: [],
+    items: [],
+    puffs: [],
+    confetti: [],
+  };
+
+  function getPreviewLabels() {
+    try {
+      if (typeof getActiveNames === 'function') {
+        const active = getActiveNames();
+        if (active.length >= 2) {
+          return Array.from({ length: SETUP_LANE_COUNT }, (_, i) => {
+            const nm = active[i] || `${i + 1}번`;
+            return nm.length > 5 ? nm.slice(0, 4) + '…' : nm;
+          });
+        }
+      }
+    } catch (e) {}
+    return Array.from({ length: SETUP_LANE_COUNT }, (_, i) => `${i + 1}번`);
+  }
+
+  function spawnSetupPuff(laneFrac, z, count, kind = 'dust') {
+    for (let i = 0; i < count; i++) {
+      if (setupSim.puffs.length > 110) setupSim.puffs.shift();
+      const spread = kind === 'launch' ? 0.026 : kind === 'boost' ? 0.022 : 0.016;
+      setupSim.puffs.push({
+        lf: laneFrac + (Math.random() - 0.5) * spread,
+        z: z - 0.004 - Math.random() * 0.012,
+        vz: kind === 'launch' ? -0.014 - Math.random() * 0.018 : -0.012 - Math.random() * 0.02,
+        vlf: (Math.random() - 0.5) * 0.024,
+        age: 0,
+        life: kind === 'launch' ? 0.44 + Math.random() * 0.18 : kind === 'boost' ? 0.36 + Math.random() * 0.16 : 0.36 + Math.random() * 0.16,
+        size: kind === 'launch' ? 0.44 + Math.random() * 0.34 : kind === 'boost' ? 0.36 + Math.random() * 0.24 : 0.26 + Math.random() * 0.22,
+        kind,
+      });
+    }
+  }
+
+  function spawnSetupConfetti(z) {
+    for (let i = 0; i < 28; i++) {
+      setupSim.confetti.push({
+        lf: (Math.random() - 0.5) * 0.96,
+        z: z + (Math.random() - 0.5) * 0.08,
+        yOff: 0.3 + Math.random() * 1.1,
+        vy: 0.7 + Math.random() * 1.0,
+        vlf: (Math.random() - 0.5) * 0.22,
+        rot: Math.random() * 6.28,
+        vrot: (Math.random() - 0.5) * 10,
+        color: COLORS[i % COLORS.length],
+        age: 0,
+        life: 1.1 + Math.random() * 0.6,
+      });
+    }
+  }
+
+  function resetSetupLaunch(isLoop = false) {
+    setupSim.t = 0;
+    setupSim.camZ = 0;
+    setupSim.camV = 0;
+    setupSim.launched = false;
+    setupSim.finishZ = 0;
+    setupSim.finishedBurst = false;
+    if (isLoop) setupSim.cycle++;
+    else setupSim.cycle = 0;
+    setupSim.puffs = [];
+    setupSim.confetti = [];
+    // 각 주자 출발선 정렬 + 개성 있는 반응 속도/가속/추월 파동 설정
+    setupSim.runners = Array.from({ length: SETUP_LANE_COUNT }, (_, i) => ({
+      lane: i,
+      color: COLORS[i % COLORS.length],
+      hair: HAIR[(i * 7) % HAIR.length],
+      z: SETUP_START_Z + (i % 2) * 0.004,
+      v: 0,
+      baseSpeed: 0.255 + ((i * 37 + setupSim.cycle * 13) % 7) * 0.0095,
+      delay: ((i * 53 + setupSim.cycle * 29) % 10) * 0.013,
+      stride: i * 1.35,
+      wavePhase: i * 1.17 + setupSim.cycle * 0.9,
+      waveFreq: 1.15 + (i % 4) * 0.22,
+      burstAt: 2.2 + ((i * 3 + setupSim.cycle) % 5) * 1.15,
+      boost: 0,
+      trip: 0,
+      puffCd: 0.08 + (i % 4) * 0.04,
+      launchPop: 0,
+    }));
+    // 트랙 아이템 배치 (달려나간 뒤 자연스럽게 획득)
+    setupSim.items = [];
+    for (let k = 0; k < 10; k++) {
+      const tpl = SETUP_ITEM_POOL[(k + setupSim.cycle) % SETUP_ITEM_POOL.length];
+      setupSim.items.push({
+        lane: (k * 3 + 1 + setupSim.cycle * 2) % SETUP_LANE_COUNT,
+        z: 0.62 + k * 0.24 + (k % 2) * 0.06,
+        icon: tpl.icon,
+        kind: tpl.kind,
+        taken: false,
+      });
+    }
+  }
+
+  function stepSetupSim(dt) {
+    setupSim.t += dt;
+    setupSim.worldT += dt;
+    const t = setupSim.t;
+
+    // 1) 폭발적 출발 트리거 (READY -> GO!)
+    if (!setupSim.launched && t >= SETUP_LAUNCH_T) {
+      setupSim.launched = true;
+      setupSim.runners.forEach(r => {
+        spawnSetupPuff(setupLaneFrac(r.lane), r.z, 3, 'launch');
+      });
+    }
+
+    // 2) 주자 이동 · 가속 · 아이템 부스트 · 막판 스퍼트
+    let minZ = Infinity, maxZ = -Infinity, sumZ = 0;
+    const finishing = t >= 8.35;
+    setupSim.runners.forEach(r => {
+      if (t < SETUP_LAUNCH_T + r.delay) {
+        // 출발 전 제자리 준비 자세
+        r.v = 0;
+        r.stride += dt * 5.2;
+      } else {
+        const sinceLaunch = t - (SETUP_LAUNCH_T + r.delay);
+        r.launchPop = Math.max(0, 1 - sinceLaunch / 0.42);
+        if (r.boost > 0) r.boost = Math.max(0, r.boost - dt);
+        if (r.trip > 0) r.trip = Math.max(0, r.trip - dt);
+
+        // 초반 폭발 가속 + 중반 추월 파동 + 막판 피니시 스퍼트
+        const launchSurge = sinceLaunch < 0.9 ? 1.24 - sinceLaunch * 0.22 : 1;
+        const wave = 1 + Math.sin(t * r.waveFreq + r.wavePhase) * 0.14;
+        const microBurst = Math.abs(t - r.burstAt) < 0.75 ? 1.2 : 1;
+        let targetV = r.baseSpeed * launchSurge * wave * microBurst;
+        if (r.boost > 0) targetV *= 1.48;
+        if (r.trip > 0) targetV *= 0.46;
+        if (finishing) targetV *= 1.38;
+
+        const accel = sinceLaunch < 0.45 ? 1.55 : 0.95;
+        r.v += (targetV - r.v) * Math.min(1, dt * accel * 4.2);
+        r.z += r.v * dt;
+        r.stride += dt * (11 + r.v * 34);
+
+        // 발밑 먼지 / 부스트 불꽃 파티클
+        r.puffCd -= dt;
+        if (r.puffCd <= 0 && r.v > 0.16 && r.z - setupSim.camZ < 0.85) {
+          spawnSetupPuff(setupLaneFrac(r.lane), r.z, 1, r.boost > 0 ? 'boost' : 'dust');
+          r.puffCd = r.boost > 0 ? 0.055 : 0.24 + Math.random() * 0.18;
+        }
+      }
+      if (r.z < minZ) minZ = r.z;
+      if (r.z > maxZ) maxZ = r.z;
+      sumZ += r.z;
+    });
+
+    // 3) 아이템 충돌 연출
+    if (itemAmount !== 'none' && setupSim.launched) {
+      setupSim.items.forEach(it => {
+        if (it.taken) return;
+        const r = setupSim.runners[it.lane];
+        if (r && Math.abs(r.z - it.z) < 0.032) {
+          it.taken = true;
+          if (it.kind === 'boost') {
+            r.boost = 1.25;
+            spawnSetupPuff(setupLaneFrac(r.lane), r.z, 4, 'boost');
+          } else {
+            r.trip = 0.62;
+            spawnSetupPuff(setupLaneFrac(r.lane), r.z, 3, 'dust');
+          }
+        }
+      });
+    }
+
+    // 4) 카메라 연출: 출발 직후에는 출발선에 잠시 머물러 주자들이 멀어지며 튀어나가는 느낌 극대화,
+    //    이후 부드럽게 추격하다 막판 피니시에서 주자들을 지평선으로 떠나보냄
+    const meanZ = sumZ / setupSim.runners.length;
+    if (t < 1.15) {
+      setupSim.camV = 0;
+    } else if (t < 8.45) {
+      const desiredCamZ = Math.max(0, Math.min(minZ - 0.13, meanZ - 0.25));
+      const ramp = clamp((t - 1.15) / 0.85, 0, 1);
+      const desiredV = Math.max(0, (desiredCamZ - setupSim.camZ) * 3.4) * ramp;
+      setupSim.camV += (desiredV - setupSim.camV) * Math.min(1, dt * 4.5);
+      setupSim.camZ += setupSim.camV * dt;
+    } else {
+      if (!setupSim.finishZ) setupSim.finishZ = maxZ + 0.34;
+      setupSim.camV *= Math.pow(0.28, dt);
+      setupSim.camZ += setupSim.camV * dt;
+      if (!setupSim.finishedBurst && maxZ >= setupSim.finishZ) {
+        setupSim.finishedBurst = true;
+        spawnSetupConfetti(setupSim.finishZ);
+      }
+    }
+
+    // 5) 파티클 및 눈송이 업데이트
+    setupSim.puffs.forEach(p => {
+      p.age += dt;
+      p.z += p.vz * dt;
+      p.lf += p.vlf * dt;
+    });
+    setupSim.puffs = setupSim.puffs.filter(p => p.age < p.life);
+
+    setupSim.confetti.forEach(c => {
+      c.age += dt;
+      c.lf += c.vlf * dt;
+      c.yOff += c.vy * dt;
+      c.vy -= 1.8 * dt;
+      c.rot += c.vrot * dt;
+    });
+    setupSim.confetti = setupSim.confetti.filter(c => c.age < c.life && c.yOff > -0.1);
+
+    // 6) 자연스러운 다음 출발 루프
+    if (setupSim.t >= SETUP_CYCLE_LEN) resetSetupLaunch(true);
+  }
+
+  function drawSetupScenery(g, th, kind, side, dz, w, h, wt) {
+    const p = setupProject(side * 0.66, dz, w, h);
+    const sz = Math.max(8, Math.min(82, p.tw * 0.14));
+    g.save();
+    g.translate(p.x, p.y);
+    g.globalAlpha = clamp(Math.min(dz * 7, (1.12 - dz) * 4), 0, 1);
+    if (kind === 'palm') {
+      g.strokeStyle = '#92400e'; g.lineWidth = Math.max(2, sz * 0.14); g.lineCap = 'round';
+      g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(side * sz * 0.18, -sz * 0.55, side * sz * 0.08, -sz * 1.05); g.stroke();
+      g.fillStyle = '#16a34a';
+      for (let a = -2; a <= 2; a++) {
+        g.beginPath(); g.ellipse(side * sz * 0.08 + a * sz * 0.16, -sz * 1.04 + Math.abs(a) * sz * 0.05, sz * 0.26, sz * 0.09, a * 0.32, 0, 7); g.fill();
+      }
+    } else if (kind === 'umbrella') {
+      g.strokeStyle = '#cbd5e1'; g.lineWidth = Math.max(1.5, sz * 0.08);
+      g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -sz * 0.72); g.stroke();
+      g.fillStyle = side < 0 ? '#f43f5e' : '#0ea5e9';
+      g.beginPath(); g.arc(0, -sz * 0.66, sz * 0.36, Math.PI, 0); g.closePath(); g.fill();
+      g.fillStyle = 'rgba(255,255,255,.85)';
+      g.beginPath(); g.arc(0, -sz * 0.66, sz * 0.18, Math.PI, 0); g.closePath(); g.fill();
+    } else if (kind === 'lamp') {
+      g.strokeStyle = '#475569'; g.lineWidth = Math.max(2, sz * 0.1);
+      g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -sz * 1.18); g.lineTo(-side * sz * 0.24, -sz * 1.18); g.stroke();
+      const gx = -side * sz * 0.24, gy = -sz * 1.15;
+      const glow = g.createRadialGradient(gx, gy, 1, gx, gy, sz * 0.45);
+      glow.addColorStop(0, 'rgba(254,240,138,.85)'); glow.addColorStop(1, 'rgba(254,240,138,0)');
+      g.fillStyle = glow; g.beginPath(); g.arc(gx, gy, sz * 0.45, 0, 7); g.fill();
+      g.fillStyle = '#fef9c3'; g.beginPath(); g.arc(gx, gy, Math.max(2, sz * 0.09), 0, 7); g.fill();
+    } else if (kind === 'pine') {
+      g.fillStyle = '#78350f'; g.fillRect(-sz * 0.08, -sz * 0.26, sz * 0.16, sz * 0.26);
+      g.fillStyle = '#0f766e';
+      g.beginPath(); g.moveTo(0, -sz * 1.05); g.lineTo(-sz * 0.38, -sz * 0.22); g.lineTo(sz * 0.38, -sz * 0.22); g.closePath(); g.fill();
+      g.fillStyle = '#f8fafc';
+      g.beginPath(); g.moveTo(0, -sz * 1.05); g.lineTo(-sz * 0.18, -sz * 0.65); g.lineTo(sz * 0.18, -sz * 0.65); g.closePath(); g.fill();
+    } else if (kind === 'flag') {
+      g.strokeStyle = '#e2e8f0'; g.lineWidth = Math.max(1.5, sz * 0.07);
+      g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -sz * 0.92); g.stroke();
+      const wave = Math.sin(wt * 6 + side * 2) * sz * 0.06;
+      g.fillStyle = side < 0 ? '#f43f5e' : '#38bdf8';
+      g.beginPath(); g.moveTo(0, -sz * 0.9); g.lineTo(-side * sz * 0.44, -sz * 0.78 + wave); g.lineTo(0, -sz * 0.62); g.closePath(); g.fill();
+    } else {
+      g.fillStyle = '#78350f'; g.fillRect(-sz * 0.09, -sz * 0.35, sz * 0.18, sz * 0.35);
+      g.fillStyle = '#15803d'; g.beginPath(); g.arc(0, -sz * 0.68, sz * 0.36, 0, 7); g.fill();
+      g.fillStyle = '#22c55e'; g.beginPath(); g.arc(-sz * 0.09, -sz * 0.76, sz * 0.24, 0, 7); g.fill();
     }
     g.restore();
   }
+
+  function drawSetupTrackBand(g, dz, w, h, style) {
+    if (dz <= 0.015 || dz > 1.05) return;
+    const p = setupProject(0, dz, w, h);
+    const bandH = Math.max(3, 14 * p.s);
+    const x0 = p.x - p.tw / 2, x1 = p.x + p.tw / 2;
+    const cols = 16, cw = p.tw / cols;
+    g.save();
+    g.globalAlpha = clamp(Math.min(dz * 9, (1.05 - dz) * 4), 0, 0.92);
+    if (style === 'start') {
+      g.fillStyle = 'rgba(255,255,255,.92)';
+      g.fillRect(x0, p.y - bandH * 0.5, p.tw, bandH);
+      g.fillStyle = 'rgba(15,23,42,.22)';
+      for (let i = 0; i < cols; i += 2) g.fillRect(x0 + i * cw, p.y - bandH * 0.5, cw, bandH * 0.5);
+      for (let i = 1; i < cols; i += 2) g.fillRect(x0 + i * cw, p.y, cw, bandH * 0.5);
+      if (p.tw > 220) {
+        g.font = `900 ${Math.max(9, Math.min(16, 22 * p.s))}px "Wanted Sans Variable", system-ui, sans-serif`;
+        g.textAlign = 'center'; g.textBaseline = 'top';
+        g.fillStyle = 'rgba(255,255,255,.82)';
+        g.fillText('START', p.x, p.y + bandH * 0.75);
+      }
+    } else {
+      for (let i = 0; i < cols; i++) {
+        g.fillStyle = (i % 2 === 0) ? '#ffffff' : '#0f172a';
+        g.fillRect(x0 + i * cw, p.y - bandH * 0.6, cw, bandH * 0.6);
+        g.fillStyle = (i % 2 === 1) ? '#ffffff' : '#0f172a';
+        g.fillRect(x0 + i * cw, p.y, cw, bandH * 0.6);
+      }
+    }
+    g.restore();
+  }
+
+  function drawSetupRunner(g, r, dz, w, h, label, isLead, entryAlpha) {
+    const p = setupProject(setupLaneFrac(r.lane), dz, w, h);
+    const size = Math.max(7, Math.min(54, p.tw / SETUP_LANE_COUNT * .74));
+    const ready = setupSim.t < SETUP_LAUNCH_T + r.delay;
+    const running = !ready;
+    const tripHop = r.trip > 0 ? Math.abs(Math.sin(r.trip * 16)) * size * 0.36 : 0;
+    const bob = ready
+      ? Math.abs(Math.sin(r.stride * 1.4)) * size * 0.055
+      : (runnerSkin === 'car' ? Math.abs(Math.sin(r.stride * 1.5)) * size * 0.04 : Math.abs(Math.sin(r.stride)) * size * 0.18) + tripHop;
+    const x = p.x, y = p.y - bob;
+
+    g.save();
+    g.translate(x, y);
+    const depthAlpha = Math.min(1, dz * 11, (1.08 - dz) * 5.5);
+    g.globalAlpha = clamp(depthAlpha * entryAlpha, 0, 1);
+
+    // 그림자
+    g.fillStyle = 'rgba(0,0,0,.25)';
+    g.beginPath(); g.ellipse(0, bob + 2, size * .46, size * .14, 0, 0, 7); g.fill();
+
+    // 부스트 오라 & 추진 불꽃
+    if (running && r.boost > 0) {
+      const fl = size * (0.55 + Math.sin(setupSim.worldT * 38 + r.lane) * 0.16);
+      const grad = g.createRadialGradient(0, -size * 0.3, size * 0.08, 0, -size * 0.3, fl * 1.35);
+      grad.addColorStop(0, 'rgba(251,191,36,.75)');
+      grad.addColorStop(0.55, 'rgba(249,115,22,.36)');
+      grad.addColorStop(1, 'rgba(249,115,22,0)');
+      g.fillStyle = grad;
+      g.beginPath(); g.arc(0, -size * 0.35, fl * 1.35, 0, 7); g.fill();
+    }
+
+    // 출발 전 웅크림 -> 출발 직후 쭉 뻗는 스쿼시 & 스트레치
+    if (ready) {
+      g.scale(1.05, 0.93);
+    } else if (r.launchPop > 0) {
+      g.scale(1 - r.launchPop * 0.08, 1 + r.launchPop * 0.1);
+    }
+    if (r.trip > 0) g.rotate(Math.sin(r.trip * 24) * 0.22);
+
+    const leg = ready ? Math.sin(r.stride * 1.4) * size * 0.07 : Math.sin(r.stride) * size * 0.33;
+    const arm = ready ? -size * 0.12 : leg * 0.9;
+    drawCharacterBody(g, runnerSkin, r.color, r.hair, r.lane + 1, size, leg, arm, false, r.lane);
+
+    // 이름표 (좁은 모바일에서 출발선 정렬 시 짝/홀 살짝 높이 차등으로 겹침 방지)
+    if (size > 15) {
+      const baseOff = runnerSkin === 'animal' ? 2.02 : 1.78;
+      const stagger = (p.tw / SETUP_LANE_COUNT < 42 && (r.lane % 2 === 1)) ? 0.38 : 0;
+      const loff = baseOff + stagger;
+      const fs = Math.max(8.5, Math.min(13, size * 0.27));
+      g.font = `700 ${fs}px "Wanted Sans Variable", system-ui, sans-serif`;
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      const padX = size > 26 ? 9 : 6;
+      const lw = g.measureText(label).width + padX;
+      const lh = fs + 6;
+      const ly = -size * loff;
+      g.fillStyle = isLead ? 'rgba(254,243,199,.97)' : 'rgba(255,255,255,.94)';
+      setupRound(g, -lw / 2, ly, lw, lh, 6); g.fill();
+      if (isLead) {
+        g.strokeStyle = '#f59e0b'; g.lineWidth = 1.4; g.stroke();
+      }
+      g.fillStyle = isLead ? '#92400e' : '#0f172a';
+      g.fillText(label, 0, ly + lh / 2 + 0.5);
+    }
+    g.restore();
+  }
+
   function drawSetupFrame(now) {
+    if (!setupSim.runners.length) resetSetupLaunch(false);
+    const rm = reducedMotion();
+    if (rm) {
+      // 동작 줄이기 환경: 출발 직후 주자들이 힘차게 튀어나가는 대표 스냅샷 한 프레임 고정
+      if (setupSim.t < 1.15) {
+        resetSetupLaunch(false);
+        for (let i = 0; i < 42; i++) stepSetupSim(1 / 30);
+      }
+    } else {
+      const dt = setupSim.lastNow ? clamp((now - setupSim.lastNow) / 1000, 0, 0.05) : 1 / 60;
+      setupSim.lastNow = now;
+      stepSetupSim(dt);
+    }
+
     const th = THEMES[trackTheme] || THEMES.stadium;
     const rect = setupCv.getBoundingClientRect();
     const dpr = Math.min(2, devicePixelRatio || 1);
@@ -1308,51 +1691,272 @@
       setupCv.width = Math.round(w * dpr); setupCv.height = Math.round(h * dpr);
     }
     setupCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const g = setupCtx, t = reducedMotion() ? 2.4 : now / 1000, hy = h * .36;
+    const g = setupCtx, wt = setupSim.worldT, hy = setupHorizonY(h);
+
+    // 1) 하늘 · 별 · 태양/초승달 · 구름
     const sky = g.createLinearGradient(0, 0, 0, hy);
     sky.addColorStop(0, th.sky[0]); sky.addColorStop(1, th.sky[1]);
-    g.fillStyle = sky; g.fillRect(0, 0, w, hy);
+    g.fillStyle = sky; g.fillRect(0, 0, w, hy + 2);
     if (th.night) {
-      g.fillStyle = 'rgba(255,255,255,.78)';
-      for (let i = 0; i < 32; i++) {
-        const sx = ((i * 197.3) % w), sy = ((i * 83.7) % (hy * 0.85));
-        g.fillRect(sx, sy, (i % 3 === 0) ? 2.5 : 1.5, (i % 3 === 0) ? 2.5 : 1.5);
+      g.fillStyle = 'rgba(255,255,255,.82)';
+      for (let i = 0; i < 36; i++) {
+        const sx = ((i * 197.3) % w), sy = ((i * 83.7) % (hy * 0.82));
+        g.globalAlpha = 0.45 + 0.55 * Math.abs(Math.sin(wt * 1.6 + i));
+        g.fillRect(sx, sy, (i % 3 === 0) ? 2.4 : 1.5, (i % 3 === 0) ? 2.4 : 1.5);
       }
+      g.globalAlpha = 1;
     }
-    g.fillStyle = th.orb; g.beginPath(); g.arc(w * .82, hy * .38, Math.min(34, h * .055), 0, 7); g.fill();
+    const orbR = Math.min(30, h * .052);
+    g.fillStyle = th.orb; g.beginPath(); g.arc(w * .8, hy * .38, orbR, 0, 7); g.fill();
+    if (th.night) {
+      g.fillStyle = th.sky[0]; g.beginPath(); g.arc(w * .8 + orbR * 0.34, hy * .38 - orbR * 0.18, orbR * 0.84, 0, 7); g.fill();
+    }
     g.fillStyle = th.cloud;
     for (let i = 0; i < 5; i++) {
-      const x = ((i * 260 - t * 12) % (w + 220) + w + 220) % (w + 220) - 110, y = 26 + (i % 3) * (hy * .22), r = Math.min(26, 14 + (i % 2) * 8);
-      g.beginPath(); g.arc(x, y, r, 0, 7); g.arc(x + r, y - 6, r * .8, 0, 7); g.arc(x + r * 1.7, y + 2, r * .85, 0, 7); g.fill();
+      const x = ((i * 260 - wt * 11) % (w + 220) + w + 220) % (w + 220) - 110;
+      const y = (h < 280 ? 16 : 24) + (i % 3) * (hy * .22), r = Math.min(h < 280 ? 17 : 24, 13 + (i % 2) * 7);
+      g.beginPath(); g.arc(x, y, r, 0, 7); g.arc(x + r, y - 5, r * .8, 0, 7); g.arc(x + r * 1.7, y + 2, r * .85, 0, 7); g.fill();
     }
+
+    // 지평선 언덕 / 해변 파도
+    if (th.ocean) {
+      g.fillStyle = '#0ea5e9'; g.fillRect(0, hy - 18, w, 20);
+      g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 1.6;
+      for (let i = 0; i < 5; i++) {
+        const wx = ((i * 190 + wt * 18) % (w + 100)) - 50, wy = hy - 11 + (i % 2) * 5;
+        g.beginPath(); g.moveTo(wx, wy); g.quadraticCurveTo(wx + 18, wy - 3.5, wx + 36, wy); g.stroke();
+      }
+    } else {
+      g.fillStyle = th.hill;
+      g.beginPath(); g.moveTo(0, hy + 1);
+      for (let x = 0; x <= w + 32; x += 32) {
+        g.lineTo(x, hy - 10 - (h < 280 ? 9 : 15) * Math.abs(Math.sin(x * 0.012 + 0.8)) - 5 * Math.sin(x * 0.032));
+      }
+      g.lineTo(w + 10, hy + 1); g.closePath(); g.fill();
+    }
+
+    // 2) 잔디 & 원근 트랙 + 연석 + 레인
     const ground = g.createLinearGradient(0, hy, 0, h);
     ground.addColorStop(0, th.grass[0]); ground.addColorStop(1, th.grass[1]);
     g.fillStyle = ground; g.fillRect(0, hy, w, h - hy);
+
+    const pNear = setupProject(0, 0, w, h), pFar = setupProject(0, SETUP_MAX_DZ, w, h);
+    const ext = (h - pFar.y) / Math.max(1, pNear.y - pFar.y);
+    const botTw = pFar.tw + (pNear.tw - pFar.tw) * ext;
     g.fillStyle = th.track;
-    g.beginPath(); g.moveTo(-w * .24, h); g.lineTo(w * 1.24, h); g.lineTo(w * .578, hy); g.lineTo(w * .422, hy); g.closePath(); g.fill();
-    g.strokeStyle = th.lane; g.lineWidth = 1.6;
-    for (let i = 0; i <= 10; i++) {
-      const f = i / 10 - .5;
-      g.beginPath(); g.moveTo(w / 2 + f * w * 1.48, h); g.lineTo(w / 2 + f * w * .156, hy); g.stroke();
+    g.beginPath();
+    g.moveTo(w / 2 - botTw / 2, h); g.lineTo(w / 2 + botTw / 2, h);
+    g.lineTo(pFar.x + pFar.tw / 2, pFar.y); g.lineTo(pFar.x - pFar.tw / 2, pFar.y);
+    g.closePath(); g.fill();
+
+    // 좌우 교차 연석 (카메라 전진 시 뒤로 스쳐 지나감)
+    const curbStep = 0.08;
+    const curbStart = Math.floor(setupSim.camZ / curbStep) * curbStep;
+    for (const side of [-0.5, 0.5]) {
+      for (let wz = curbStart; wz < setupSim.camZ + SETUP_MAX_DZ; wz += curbStep) {
+        const dzA = Math.max(0, wz - setupSim.camZ), dzB = Math.min(SETUP_MAX_DZ, wz + curbStep - setupSim.camZ);
+        if (dzB <= 0.002) continue;
+        const a = setupProject(side, dzA, w, h), b = setupProject(side, dzB, w, h);
+        g.strokeStyle = (Math.floor(Math.round(wz / curbStep)) % 2 === 0) ? th.curbA : th.curbB;
+        g.lineWidth = Math.max(1.2, 7.5 * a.s);
+        g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke();
+      }
+      if (ext > 1.001) {
+        const a0 = setupProject(side, 0, w, h);
+        g.strokeStyle = (Math.floor(Math.round(curbStart / curbStep)) % 2 === 0) ? th.curbA : th.curbB;
+        g.lineWidth = 7.5;
+        g.beginPath(); g.moveTo(w / 2 + side * botTw, h); g.lineTo(a0.x, a0.y); g.stroke();
+      }
     }
-    for (let z = ((t * .17) % .1); z < 1; z += .1) {
-      const p = setupProject(0, z, w, h);
-      g.strokeStyle = 'rgba(255,255,255,.2)'; g.lineWidth = Math.max(.5, 1.8 * p.s);
+
+    // 세로 레인 선
+    g.strokeStyle = th.lane; g.lineWidth = 1.4;
+    for (let i = 1; i < SETUP_LANE_COUNT; i++) {
+      const f = i / SETUP_LANE_COUNT - .5;
+      const b = setupProject(f, SETUP_MAX_DZ, w, h);
+      g.beginPath(); g.moveTo(w / 2 + f * botTw, h); g.lineTo(b.x, b.y); g.stroke();
+    }
+
+    // 가로 거리선 (트랙 안쪽으로 정확히 정렬, 카메라 추격 시 뒤로 흐름)
+    const stripeStep = 0.12;
+    const stripeStart = Math.ceil(setupSim.camZ / stripeStep) * stripeStep;
+    for (let wz = stripeStart; wz < setupSim.camZ + SETUP_MAX_DZ; wz += stripeStep) {
+      const dz = wz - setupSim.camZ;
+      const p = setupProject(0, dz, w, h);
+      g.strokeStyle = 'rgba(255,255,255,.22)'; g.lineWidth = Math.max(.6, 2 * p.s);
       g.beginPath(); g.moveTo(p.x - p.tw / 2, p.y); g.lineTo(p.x + p.tw / 2, p.y); g.stroke();
     }
+
+    // 출발선 & 막판 피니시선
+    drawSetupTrackBand(g, SETUP_START_Z - setupSim.camZ, w, h, 'start');
+    if (setupSim.finishZ) drawSetupTrackBand(g, setupSim.finishZ - setupSim.camZ, w, h, 'finish');
+
+    // 출발 순간 충격파 파동
+    const sinceLaunch = setupSim.t - SETUP_LAUNCH_T;
+    if (sinceLaunch >= 0 && sinceLaunch < 0.48) {
+      const prog = sinceLaunch / 0.48;
+      const waveDz = SETUP_START_Z - setupSim.camZ + prog * 0.22;
+      if (waveDz > 0.01) {
+        const p = setupProject(0, waveDz, w, h);
+        g.save();
+        g.strokeStyle = `rgba(255,255,255,${(1 - prog) * 0.82})`;
+        g.lineWidth = Math.max(1.5, (1 - prog) * 7 * p.s);
+        g.beginPath(); g.moveTo(p.x - p.tw * 0.52, p.y); g.lineTo(p.x + p.tw * 0.52, p.y); g.stroke();
+        g.restore();
+      }
+    }
+
+    // 3) 깊이 정렬 오브젝트: 트랙 옆 소품 + 아이템 + 주자 + 발밑 먼지/불꽃
+    const labels = getPreviewLabels();
+    let leadLane = -1, leadZ = -Infinity;
+    if (setupSim.t > SETUP_LAUNCH_T + 0.65) {
+      setupSim.runners.forEach(r => { if (r.z > leadZ) { leadZ = r.z; leadLane = r.lane; } });
+    }
+    const entryAlpha = setupSim.cycle > 0 ? clamp(setupSim.t / 0.34, 0, 1) : 1;
+
+    const drawables = [];
+    const scStart = Math.floor(setupSim.camZ / SETUP_SCENERY_STEP) * SETUP_SCENERY_STEP;
+    for (let wz = scStart; wz < setupSim.camZ + 1.12; wz += SETUP_SCENERY_STEP) {
+      const dz = wz - setupSim.camZ;
+      if (dz <= 0.03) continue;
+      const idx = Math.max(0, Math.round(wz / SETUP_SCENERY_STEP));
+      const kindL = th.scenery[idx % th.scenery.length];
+      const kindR = th.scenery[(idx + 1) % th.scenery.length];
+      drawables.push({ dz, order: 0, draw: () => drawSetupScenery(g, th, kindL, -1, dz, w, h, wt) });
+      drawables.push({ dz, order: 0, draw: () => drawSetupScenery(g, th, kindR, 1, dz, w, h, wt) });
+    }
+
     if (itemAmount !== 'none') {
-      const icons = ['⚡', '🚀', '🌀', '🪨', '🍌', '💤'];
-      const things = icons.map((icon, i) => ({ icon, lane: (i * 3 + 1) % 10, z: (t * (.025 + i * .001) + i * .16 + .2) % 1 }));
-      things.sort((a, b) => b.z - a.z).forEach(o => {
-        const p = setupProject(o.lane, o.z, w, h), fs = Math.max(10, Math.min(42, p.tw / 10 * .52));
-        g.globalAlpha = Math.min(1, o.z * 8, (1 - o.z) * 10); g.font = `${fs}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'bottom';
-        g.fillText(o.icon, p.x, p.y); g.globalAlpha = 1;
+      setupSim.items.forEach(it => {
+        if (it.taken) return;
+        const dz = it.z - setupSim.camZ;
+        if (dz <= 0.03 || dz > 1.05) return;
+        drawables.push({
+          dz, order: 1,
+          draw: () => {
+            const p = setupProject(setupLaneFrac(it.lane), dz, w, h);
+            const fs = Math.max(10, Math.min(36, p.tw / SETUP_LANE_COUNT * .54));
+            const floatY = Math.sin(wt * 5 + it.lane) * 2.5 * p.s;
+            g.save();
+            g.globalAlpha = clamp(Math.min(dz * 8, (1.05 - dz) * 4), 0, 1);
+            g.font = `${fs}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'bottom';
+            g.fillText(it.icon, p.x, p.y - 2 + floatY);
+            g.restore();
+          },
+        });
       });
     }
-    PREVIEW_RUNNERS
-      .map(r => ({ r, z: (r.off + t * r.speed) % 1 }))
-      .sort((a, b) => b.z - a.z)
-      .forEach(o => drawSetupRunner(g, o.r, o.z, t, w, h));
+
+    setupSim.puffs.forEach(pf => {
+      const dz = pf.z - setupSim.camZ;
+      if (dz <= 0.015 || dz > 1.05) return;
+      drawables.push({
+        dz, order: 2,
+        draw: () => {
+          const prog = pf.age / pf.life;
+          const p = setupProject(pf.lf, dz, w, h);
+          const rad = Math.max(2, (pf.size * 18 + prog * 14) * p.s);
+          g.save();
+          g.globalAlpha = (1 - prog) * (pf.kind === 'launch' ? 0.66 : 0.52);
+          if (pf.kind === 'boost') g.fillStyle = prog < 0.45 ? '#fde047' : '#fb923c';
+          else if (th.snow) g.fillStyle = '#ffffff';
+          else if (th.night) g.fillStyle = pf.kind === 'launch' ? '#bae6fd' : '#cbd5e1';
+          else if (th.ocean) g.fillStyle = '#fef3c7';
+          else g.fillStyle = '#f8fafc';
+          g.beginPath(); g.arc(p.x, p.y - prog * 18 * p.s, rad, 0, 7); g.fill();
+          g.restore();
+        },
+      });
+    });
+
+    setupSim.runners.forEach(r => {
+      const dz = r.z - setupSim.camZ;
+      if (dz <= 0.015 || dz > 1.08) return;
+      drawables.push({
+        dz, order: 3,
+        draw: () => drawSetupRunner(g, r, dz, w, h, labels[r.lane], r.lane === leadLane, entryAlpha),
+      });
+    });
+
+    drawables.sort((a, b) => (b.dz - a.dz) || (a.order - b.order));
+    drawables.forEach(d => d.draw());
+
+    // 피니시 미니 컨페티
+    setupSim.confetti.forEach(c => {
+      const dz = c.z - setupSim.camZ;
+      if (dz <= 0.02 || dz > 1.1) return;
+      const p = setupProject(c.lf, dz, w, h);
+      const sz = Math.max(3, 9 * p.s);
+      g.save();
+      g.translate(p.x, p.y - c.yOff * 62 * p.s);
+      g.rotate(c.rot);
+      g.globalAlpha = clamp(1 - c.age / c.life, 0, 1);
+      g.fillStyle = c.color;
+      g.fillRect(-sz * 0.5, -sz * 0.3, sz, sz * 0.6);
+      g.restore();
+    });
+
+    // 눈밭 테마 눈송이
+    if (th.snow) {
+      g.fillStyle = 'rgba(255,255,255,.86)';
+      SETUP_SNOW.forEach((f, idx) => {
+        const fx = ((f.x + Math.sin(wt * 0.9 + idx) * 0.025) % 1 + 1) % 1;
+        const fy = (f.y + wt * f.spd) % 1;
+        g.beginPath(); g.arc(fx * w, fy * h, f.r, 0, 7); g.fill();
+      });
+    }
+
+    // 4) 출발 직후 방사형 속도선 (달려나가는 스피드감)
+    if (sinceLaunch >= 0 && sinceLaunch < 1.15) {
+      const alpha = Math.sin(clamp(sinceLaunch / 1.15, 0, 1) * Math.PI) * 0.36;
+      const cx = w * 0.5, cy = hy + (h - hy) * 0.16;
+      g.save();
+      g.strokeStyle = `rgba(255,255,255,${alpha})`;
+      g.lineWidth = 1.6;
+      for (let i = 0; i < 16; i++) {
+        const ang = (i / 16) * Math.PI * 2 + 0.12;
+        const r1 = Math.min(w, h) * (0.34 + (i % 3) * 0.06);
+        const r2 = Math.max(w, h) * 0.78;
+        g.beginPath();
+        g.moveTo(cx + Math.cos(ang) * r1, cy + Math.sin(ang) * r1);
+        g.lineTo(cx + Math.cos(ang) * r2, cy + Math.sin(ang) * r2);
+        g.stroke();
+      }
+      g.restore();
+    }
+
+    // 5) READY -> GO! 출발 신호 연출 (트랙 중앙 상단 여백에 깔끔하게 표시)
+    const cueY = h < 280 ? Math.max(30, hy * 0.66) : Math.max(58, hy * 0.72);
+    if (setupSim.t >= 0.08 && setupSim.t < SETUP_LAUNCH_T) {
+      const p = clamp((setupSim.t - 0.08) / (SETUP_LAUNCH_T - 0.08), 0, 1);
+      const a = Math.sin(p * Math.PI) * 0.98;
+      const pillW = h < 280 ? 78 : 94, pillH = h < 280 ? 25 : 30;
+      g.save();
+      g.globalAlpha = a;
+      g.fillStyle = 'rgba(15,23,42,.74)';
+      setupRound(g, w / 2 - pillW / 2, cueY - pillH / 2, pillW, pillH, 999); g.fill();
+      g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 1.2; g.stroke();
+      g.font = `800 ${h < 280 ? 11.5 : 13}px "Wanted Sans Variable", system-ui, sans-serif`;
+      g.fillStyle = '#fef08a'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText('READY', w / 2, cueY + 0.5);
+      g.restore();
+    } else if (sinceLaunch >= 0 && sinceLaunch < 0.86) {
+      const p = sinceLaunch / 0.86;
+      const sc = p < 0.2 ? 0.68 + (p / 0.2) * 0.48 : 1.16 - (p - 0.2) * 0.14;
+      const a = p < 0.16 ? p / 0.16 : Math.pow(1 - (p - 0.16) / 0.84, 1.25);
+      const fs = h < 280 ? 25 : Math.min(44, Math.max(28, h * 0.092));
+      g.save();
+      g.translate(w / 2, cueY - p * 10);
+      g.scale(sc, sc);
+      g.globalAlpha = clamp(a, 0, 1);
+      g.font = `900 ${fs}px "Wanted Sans Variable", system-ui, sans-serif`;
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.lineWidth = h < 280 ? 5 : 7; g.lineJoin = 'round'; g.strokeStyle = 'rgba(15,23,42,.82)';
+      g.strokeText('GO!', 0, 0);
+      g.fillStyle = '#fde047';
+      g.fillText('GO!', 0, 0);
+      g.restore();
+    }
   }
   function drawSetupPreview(now) {
     setupRafId = 0;
@@ -1362,12 +1966,21 @@
   }
   function startSetupPreview() {
     cancelAnimationFrame(setupRafId);
+    setupSim.lastNow = 0;
+    resetSetupLaunch(false);
     setupRafId = requestAnimationFrame(drawSetupPreview);
   }
   function stopSetupPreview() {
     cancelAnimationFrame(setupRafId);
     setupRafId = 0;
+    setupSim.lastNow = 0;
   }
+  $('.split-stage').addEventListener('click', e => {
+    if (e.target.closest('button, a, input')) return;
+    setupSim.lastNow = 0;
+    resetSetupLaunch(false);
+    if (reducedMotion()) drawSetupFrame(performance.now());
+  });
 
   // ====================== 소리 (내장 합성음) · 볼륨 · 음성 중계 · 전체화면 · Wake Lock ======================
   let audio = null, muted = false, master = null, sfxBus = null, bgmBus = null, noiseBuf = null;

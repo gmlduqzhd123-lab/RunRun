@@ -35,12 +35,14 @@ for (const width of [390, 1280]) {
   if (width === 390 && check.overflow > 1) problems.push(`390px: 설정 화면이 옆으로 ${check.overflow}px 넘침`);
   if (check.topOverlap) problems.push(`${width}px: 상단 설치/QR 버튼이 설정 카드와 겹침`);
 
-  // 경기 시작 → HUD/컨트롤 점검 → 결과 화면 점검
+  // 경기 시작 → 세부 설정 시트 · HUD/컨트롤 · 결과 화면 점검
   await page.fill('#raceTitle', '테스트 추첨');
   await page.click('.num-chip[data-num="10"]');
+  await page.click('#settingsBtn');
   await page.click('.len[data-len="short"]');
   await page.click('.amt[data-amt="none"]');
   await page.check('#fastFinish');
+  await page.click('#settingsDoneBtn');
   await page.click('#startBtn');
   await page.waitForTimeout(400);
 

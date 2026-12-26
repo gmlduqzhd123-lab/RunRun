@@ -1670,17 +1670,10 @@
   function drawSetupFrame(now) {
     if (!setupSim.runners.length) resetSetupLaunch(false);
     const rm = reducedMotion();
-    if (rm) {
-      // 동작 줄이기 환경: 출발 직후 주자들이 힘차게 튀어나가는 대표 스냅샷 한 프레임 고정
-      if (setupSim.t < 1.15) {
-        resetSetupLaunch(false);
-        for (let i = 0; i < 42; i++) stepSetupSim(1 / 30);
-      }
-    } else {
-      const dt = setupSim.lastNow ? clamp((now - setupSim.lastNow) / 1000, 0, 0.05) : 1 / 60;
-      setupSim.lastNow = now;
-      stepSetupSim(dt);
-    }
+    const tNow = typeof now === 'number' ? now : performance.now();
+    const dt = setupSim.lastNow ? clamp((tNow - setupSim.lastNow) / 1000, 0, 0.05) : 1 / 60;
+    if (!setupSim.lastNow || tNow >= setupSim.lastNow) setupSim.lastNow = tNow;
+    if (dt > 0) stepSetupSim(dt);
 
     const th = THEMES[trackTheme] || THEMES.stadium;
     const rect = setupCv.getBoundingClientRect();
@@ -1881,8 +1874,8 @@
     drawables.sort((a, b) => (b.dz - a.dz) || (a.order - b.order));
     drawables.forEach(d => d.draw());
 
-    // 피니시 미니 컨페티
-    setupSim.confetti.forEach(c => {
+    // 피니시 미니 컨페티 (동작 줄이기 시 생략)
+    if (!rm) setupSim.confetti.forEach(c => {
       const dz = c.z - setupSim.camZ;
       if (dz <= 0.02 || dz > 1.1) return;
       const p = setupProject(c.lf, dz, w, h);
@@ -1906,8 +1899,8 @@
       });
     }
 
-    // 4) 출발 직후 방사형 속도선 (달려나가는 스피드감)
-    if (sinceLaunch >= 0 && sinceLaunch < 1.15) {
+    // 4) 출발 직후 방사형 속도선 (달려나가는 스피드감 — 동작 줄이기 시 생략)
+    if (!rm && sinceLaunch >= 0 && sinceLaunch < 1.15) {
       const alpha = Math.sin(clamp(sinceLaunch / 1.15, 0, 1) * Math.PI) * 0.36;
       const cx = w * 0.5, cy = hy + (h - hy) * 0.16;
       g.save();
@@ -1962,7 +1955,7 @@
     setupRafId = 0;
     if ($('#setup').style.display === 'none') return;
     drawSetupFrame(now);
-    if (!reducedMotion()) setupRafId = requestAnimationFrame(drawSetupPreview);
+    setupRafId = requestAnimationFrame(drawSetupPreview);
   }
   function startSetupPreview() {
     cancelAnimationFrame(setupRafId);
@@ -1975,11 +1968,14 @@
     setupRafId = 0;
     setupSim.lastNow = 0;
   }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) setupSim.lastNow = 0;
+  });
   $('.split-stage').addEventListener('click', e => {
     if (e.target.closest('button, a, input')) return;
     setupSim.lastNow = 0;
     resetSetupLaunch(false);
-    if (reducedMotion()) drawSetupFrame(performance.now());
+    if (!setupRafId) setupRafId = requestAnimationFrame(drawSetupPreview);
   });
 
   // ====================== 소리 (내장 합성음) · 볼륨 · 음성 중계 · 전체화면 · Wake Lock ======================

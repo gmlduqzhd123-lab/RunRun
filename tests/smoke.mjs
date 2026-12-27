@@ -109,6 +109,43 @@ for (const width of [390, 1280]) {
   await page.close();
 }
 
+// 자리뽑기 회귀 점검: 빈자리가 있는 8석(2×4)에 2명 + 떨어뜨려 앉히기 설정 시 짝꿍/인접 배정이 절대 발생하지 않아야 함
+{
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  await page.goto(url, { waitUntil: 'load' });
+  await page.click('.mode .btn[data-mode="seat"]');
+  await page.fill('#names', '학생A\n학생B');
+  await page.click('#seatEditBtn');
+  for (let i = 0; i < 3; i++) await page.click('#seatRowMinus');
+  await page.click('#seatColMinus');
+  await page.click('#seatSecretRules summary');
+  await page.selectOption('#avoidA', '학생A');
+  await page.selectOption('#avoidB', '학생B');
+  await page.click('#avoidAddBtn');
+  await page.click('#seatDoneBtn');
+  await page.click('#settingsBtn');
+  await page.click('.len[data-len="short"]');
+  await page.click('.amt[data-amt="none"]');
+  await page.click('#settingsDoneBtn');
+  await page.click('#startBtn');
+  await page.click('#speedBtn');
+  await page.click('#speedBtn');
+  await page.waitForFunction(() => getComputedStyle(document.querySelector('#result')).display === 'flex', null, { timeout: 20000 });
+  if (await page.locator('#skipRevealBtn').isVisible()) await page.click('#skipRevealBtn');
+  await page.waitForFunction(() => document.querySelectorAll('#seatResultGrid .seat-desk:not(.empty):not(.void)').length === 2, null, { timeout: 5000 });
+  const keys = await page.evaluate(() => [...document.querySelectorAll('#seatResultGrid .seat-desk:not(.empty):not(.void)')].map(el => el.dataset.seatKey));
+  const [[r1, c1], [r2, c2]] = keys.map(k => k.split('-').map(Number));
+  const areBuddies = r1 === r2 && Math.floor(c1 / 2) === Math.floor(c2 / 2);
+  const areAdjacent = Math.abs(r1 - r2) <= 1 && Math.abs(c1 - c2) <= 1;
+  if (areBuddies || areAdjacent) {
+    problems.push(`자리뽑기 떨어뜨려 앉히기 실패 (8석 2명): ${keys.join(', ')}`);
+  }
+  if (errors.length) problems.push(`자리뽑기 회귀 점검 오류: ${errors.slice(0, 3).join(' | ')}`);
+  await page.close();
+}
+
 await browser.close();
 if (problems.length) { console.error('점검 실패\n- ' + problems.join('\n- ')); process.exit(1); }
-console.log('점검 통과: 설정·경기·결과 화면, 반응형 레이아웃, 오류 없음 확인');
+console.log('점검 통과: 설정·경기·결과 화면, 자리뽑기 거리두기 회귀, 반응형 레이아웃, 오류 없음 확인');

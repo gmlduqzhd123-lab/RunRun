@@ -5021,6 +5021,14 @@
     });
     return m;
   }
+  const AVOID_WEIGHT = 10; // 교사 지정 '떨어뜨려 앉히기'는 직전 자리 회피(25/40) 및 줄 순서 선호보다 절대 우선
+  function pairConstraintCost(cfg, nameA, seatA, nameB, seatB, avoidMap, prevBuds) {
+    let cost = 0;
+    const avSet = avoidMap.get(nameA);
+    if (avSet && avSet.has(nameB)) cost += seatPairPenalty(cfg, seatA, seatB) * AVOID_WEIGHT;
+    if (prevBuds && seatAreBuddies(cfg, seatA, seatB) && prevBuds.has(canonicalPair(nameA, nameB))) cost += 40;
+    return cost;
+  }
   function evaluateSeatPenalty(cfg, assignedList, avoidMap, prevHist) {
     let pen = 0;
     const prevSeat = prevHist && prevHist.seatByName ? prevHist.seatByName : null;
@@ -5028,21 +5036,142 @@
     for (let i = 0; i < assignedList.length; i++) {
       const a = assignedList[i];
       if (prevSeat && prevSeat[a.r.name] === a.s.key) pen += 25;
-      const avSet = avoidMap.get(a.r.name);
       for (let j = i + 1; j < assignedList.length; j++) {
         const b = assignedList[j];
-        if (avSet && avSet.has(b.r.name)) pen += seatPairPenalty(cfg, a.s, b.s);
-        if (prevBuds && seatAreBuddies(cfg, a.s, b.s) && prevBuds.has(canonicalPair(a.r.name, b.r.name))) pen += 40;
+        pen += pairConstraintCost(cfg, a.r.name, a.s, b.r.name, b.s, avoidMap, prevBuds);
       }
     }
     return pen;
   }
-  function getSeatPoolForRunners(cfg, freeSeats, count) {
+  function orderSeatsByFillRule(cfg, freeSeats) {
     if (cfg.fillRule === 'back') {
-      return [...freeSeats].sort((a, b) => (b.r - a.r) || (a.c - b.c)).slice(0, count);
+      return [...freeSeats].sort((a, b) => (b.r - a.r) || (a.c - b.c));
     }
-    // front · random 모두 기본은 앞줄부터 필요한 석 수만큼 확보
-    return [...freeSeats].sort((a, b) => (a.r - b.r) || (a.c - b.c)).slice(0, count);
+    return [...freeSeats].sort((a, b) => (a.r - b.r) || (a.c - b.c));
+  }
+  // 빈자리를 포함한 전체 가용 좌석(freeSeats)을 대상으로 거리두기·직전 자리 회피를 전역 최적화한다.
+  function optimizeSeatAssignment(unpinned, freeSeats, pinnedList, cfg, avoidMap, prevHist) {
+    const K = unpinned.length;
+    const M = freeSeats.length;
+    if (!K || !M) return [];
+    const orderedFree = orderSeatsByFillRule(cfg, freeSeats);
+    const useOrderPref = cfg.fillRule === 'front' || cfg.fillRule === 'back';
+    const orderIdx = new Map(orderedFree.map((s, idx) => [s.key, idx]));
+    const prevSeat = prevHist && prevHist.seatByName ? prevHist.seatByName : null;
+    const prevBuds = prevHist && Array.isArray(prevHist.buddies) ? new Set(prevHist.buddies) : null;
+
+    const shuffleArr = arr => {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+      return a;
+    };
+    const selfCost = (ui, s) => {
+      let c = 0;
+      if (prevSeat && prevSeat[unpinned[ui].name] === s.key) c += 25;
+      if (useOrderPref) {
+        const idx = orderIdx.get(s.key) || 0;
+        // 최대 60석에서도 < 1.0 이므로 prevSeat(25)나 avoid(300~1200)를 절대 이기지 못함
+        c += idx * 0.01 + Math.abs(idx - ui) * 0.001;
+      }
+      return c;
+    };
+    const runnerCostAt = (cur, ui, s, skipIdx = -1) => {
+      const name = unpinned[ui].name;
+      let c = selfCost(ui, s);
+      for (let p = 0; p < pinnedList.length; p++) {
+        c += pairConstraintCost(cfg, name, s, pinnedList[p].r.name, pinnedList[p].s, avoidMap, prevBuds);
+      }
+      for (let w = 0; w < K; w++) {
+        if (w === ui || w === skipIdx) continue;
+        c += pairConstraintCost(cfg, name, s, unpinned[w].name, cur[w], avoidMap, prevBuds);
+      }
+      return c;
+    };
+    const scoreCur = cur => {
+      const combined = pinnedList.concat(unpinned.map((r, i) => ({ r, s: cur[i] })));
+      const constraint = evaluateSeatPenalty(cfg, combined, avoidMap, prevHist);
+      let pref = 0;
+      if (useOrderPref) {
+        for (let i = 0; i < K; i++) {
+          const idx = orderIdx.get(cur[i].key) || 0;
+          pref += idx * 0.01 + Math.abs(idx - i) * 0.001;
+        }
+      }
+      return { constraint, total: constraint + pref };
+    };
+    // 전체 빈 좌석 풀에서 1명씩 최저 비용 좌석을 고르는 탐욕 초기화
+    const buildGreedy = randomizeOrder => {
+      const pool = orderedFree.slice();
+      const chosen = new Array(K);
+      const placed = pinnedList.slice();
+      const idxOrder = Array.from({ length: K }, (_, i) => i);
+      if (randomizeOrder) {
+        for (let i = idxOrder.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [idxOrder[i], idxOrder[j]] = [idxOrder[j], idxOrder[i]];
+        }
+      }
+      for (let oi = 0; oi < idxOrder.length; oi++) {
+        const ui = idxOrder[oi];
+        const r = unpinned[ui];
+        let bestSc = Infinity, bestCands = [];
+        for (let pi = 0; pi < pool.length; pi++) {
+          const s = pool[pi];
+          let sc = selfCost(ui, s);
+          for (let j = 0; j < placed.length; j++) {
+            sc += pairConstraintCost(cfg, r.name, s, placed[j].r.name, placed[j].s, avoidMap, prevBuds);
+          }
+          if (sc < bestSc - 1e-9) { bestSc = sc; bestCands = [pi]; }
+          else if (Math.abs(sc - bestSc) <= 1e-9) bestCands.push(pi);
+        }
+        const pickPi = cfg.fillRule === 'random'
+          ? bestCands[Math.floor(Math.random() * bestCands.length)]
+          : bestCands[0];
+        const seat = pool.splice(pickPi, 1)[0];
+        chosen[ui] = seat;
+        placed.push({ r, s: seat });
+      }
+      return chosen.concat(pool);
+    };
+    // 배정된 좌석 간 맞교환(j < K)뿐 아니라 빈 좌석으로 이동(K <= j < M)까지 O(K) 증분 평가로 탐색
+    const localImprove = cur => {
+      for (let step = 0; step < 120; step++) {
+        let improved = false;
+        for (let i = 0; i < K; i++) {
+          for (let j = i + 1; j < M; j++) {
+            let delta;
+            if (j >= K) {
+              delta = runnerCostAt(cur, i, cur[j], i) - runnerCostAt(cur, i, cur[i], i);
+            } else {
+              delta = (runnerCostAt(cur, i, cur[j], j) + runnerCostAt(cur, j, cur[i], i))
+                - (runnerCostAt(cur, i, cur[i], j) + runnerCostAt(cur, j, cur[j], i));
+            }
+            if (delta < -1e-6) {
+              [cur[i], cur[j]] = [cur[j], cur[i]];
+              improved = true;
+              break;
+            }
+          }
+        }
+        if (!improved) break;
+      }
+      return cur;
+    };
+
+    let bestCur = buildGreedy(false);
+    let bestEval = scoreCur(bestCur);
+    if (bestEval.constraint > 0 && M >= 2) {
+      localImprove(bestCur);
+      bestEval = scoreCur(bestCur);
+      const trials = 24;
+      for (let t = 0; t < trials && bestEval.constraint > 0; t++) {
+        const cur = (t % 2 === 0) ? buildGreedy(true) : shuffleArr(orderedFree);
+        localImprove(cur);
+        const ev = scoreCur(cur);
+        if (ev.total < bestEval.total - 1e-6) { bestEval = ev; bestCur = cur.slice(); }
+      }
+    }
+    return bestCur.slice(0, K);
   }
   function allocateSeats(ranking, cfg, prevHist, existingLiveMap = null) {
     const active = getActiveSeats(cfg);
@@ -5087,43 +5216,8 @@
 
     const unpinned = ranking.filter(r => !pinnedRunners.has(r));
     const freeSeats = active.filter(s => !pinnedMap.has(s.key));
-    const targetSeats = getSeatPoolForRunners(cfg, freeSeats, unpinned.length);
     const pinnedList = [...pinnedMap.entries()].map(([k, r]) => ({ r, s: seatByKey.get(k) }));
-
-    const shuffleArr = arr => {
-      const a = arr.slice();
-      for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
-      return a;
-    };
-
-    const scoreOrder = seatsArr => {
-      const combined = pinnedList.concat(unpinned.map((r, i) => ({ r, s: seatsArr[i] })));
-      return evaluateSeatPenalty(cfg, combined, avoidMap, usePrev);
-    };
-
-    let bestSeats = cfg.fillRule === 'random' ? shuffleArr(targetSeats) : targetSeats.slice();
-    let bestScore = scoreOrder(bestSeats);
-
-    if (bestScore > 0 && unpinned.length >= 2) {
-      const trials = cfg.fillRule === 'random' ? 18 : 1;
-      for (let t = 0; t < trials && bestScore > 0; t++) {
-        const cur = (t === 0 && cfg.fillRule !== 'random') ? targetSeats.slice() : shuffleArr(targetSeats);
-        let curScore = scoreOrder(cur);
-        for (let step = 0; step < 90 && curScore > 0; step++) {
-          let improved = false;
-          for (let i = 0; i < cur.length && curScore > 0; i++) {
-            for (let j = i + 1; j < cur.length; j++) {
-              [cur[i], cur[j]] = [cur[j], cur[i]];
-              const sc = scoreOrder(cur);
-              if (sc < curScore) { curScore = sc; improved = true; break; }
-              [cur[i], cur[j]] = [cur[j], cur[i]];
-            }
-          }
-          if (!improved) break;
-        }
-        if (curScore < bestScore) { bestScore = curScore; bestSeats = cur.slice(); }
-      }
-    }
+    const bestSeats = optimizeSeatAssignment(unpinned, freeSeats, pinnedList, cfg, avoidMap, usePrev);
 
     const map = new Map(pinnedMap);
     pinnedMap.forEach((r, k) => { r._seat = seatByKey.get(k); });
@@ -5145,9 +5239,9 @@
       const r = runList.find(x => x.name === nm && !pinnedByRunner.has(x));
       if (r) { pinnedByRunner.set(r, seatByKey.get(k)); pinnedKeys.add(k); }
     });
-    const unpinnedCount = runList.length - pinnedByRunner.size;
     const freeRaw = active.filter(s => !pinnedKeys.has(s.key));
-    const pool = getSeatPoolForRunners(cfg, freeRaw, unpinnedCount);
+    // 빈자리가 남아도 전체 가용 좌석을 후보로 유지해야 거리두기 최적화가 누락되지 않는다.
+    const pool = orderSeatsByFillRule(cfg, freeRaw);
     liveSeatState = {
       cfg, seatByKey, pinnedByRunner,
       avoidMap: buildAvoidMap(cfg),
@@ -5167,25 +5261,23 @@
     if (!remainingPool.length) return null;
     const prevSeat = prevHist && prevHist.seatByName ? prevHist.seatByName : null;
     const prevBuds = prevHist && Array.isArray(prevHist.buddies) ? new Set(prevHist.buddies) : null;
-    const avSet = avoidMap.get(r.name);
     const placed = [];
     map.forEach((rr, kk) => { const ss = seatByKey.get(kk); if (ss) placed.push({ r: rr, s: ss }); });
     // 아직 안 들어온 지정석 학생도 회피 대상에 포함
     pinnedByRunner.forEach((ss, rr) => { if (rr !== r && !map.has(ss.key)) placed.push({ r: rr, s: ss }); });
 
-    const windowLen = cfg.fillRule === 'random' ? remainingPool.length : Math.min(remainingPool.length, 4);
+    const useOrderPref = cfg.fillRule === 'front' || cfg.fillRule === 'back';
     let bestScore = Infinity, bestCands = [];
-    for (let i = 0; i < windowLen; i++) {
+    for (let i = 0; i < remainingPool.length; i++) {
       const s = remainingPool[i];
-      let sc = cfg.fillRule === 'random' ? 0 : i * 2;
+      let sc = useOrderPref ? i * 0.01 : 0;
       if (prevSeat && prevSeat[r.name] === s.key) sc += 25;
       for (let j = 0; j < placed.length; j++) {
         const p = placed[j];
-        if (avSet && avSet.has(p.r.name)) sc += seatPairPenalty(cfg, s, p.s);
-        if (prevBuds && seatAreBuddies(cfg, s, p.s) && prevBuds.has(canonicalPair(r.name, p.r.name))) sc += 40;
+        sc += pairConstraintCost(cfg, r.name, s, p.r.name, p.s, avoidMap, prevBuds);
       }
-      if (sc < bestScore) { bestScore = sc; bestCands = [i]; }
-      else if (sc === bestScore) bestCands.push(i);
+      if (sc < bestScore - 1e-9) { bestScore = sc; bestCands = [i]; }
+      else if (Math.abs(sc - bestScore) <= 1e-9) bestCands.push(i);
     }
     const pickIdx = cfg.fillRule === 'random' ? bestCands[Math.floor(Math.random() * bestCands.length)] : bestCands[0];
     const chosen = remainingPool.splice(pickIdx, 1)[0];
@@ -7368,31 +7460,13 @@
     const freeSeats = getActiveSeats(st.cfg).filter(s => !usedKeys.has(s.key));
     const avoidMap = buildAvoidMap(st.cfg);
     const usePrev = st.cfg.avoidPrev && seatPrevHistory ? seatPrevHistory : null;
-    const prevSeat = usePrev && usePrev.seatByName ? usePrev.seatByName : null;
-    const prevBuds = usePrev && Array.isArray(usePrev.buddies) ? new Set(usePrev.buddies) : null;
-    const pool = getSeatPoolForRunners(st.cfg, freeSeats, remaining.length);
     const placed = [...st.map.entries()].map(([k, rr]) => ({ r: rr, s: st.seatByKey.get(k) })).filter(x => x.s);
-    remaining.forEach(r => {
-      if (!pool.length) return;
-      const avSet = avoidMap.get(r.name);
-      let bestSc = Infinity, bestCands = [];
-      for (let i = 0; i < pool.length; i++) {
-        const s = pool[i];
-        let sc = 0;
-        if (prevSeat && prevSeat[r.name] === s.key) sc += 25;
-        for (let j = 0; j < placed.length; j++) {
-          const p = placed[j];
-          if (avSet && avSet.has(p.r.name)) sc += seatPairPenalty(st.cfg, s, p.s);
-          if (prevBuds && seatAreBuddies(st.cfg, s, p.s) && prevBuds.has(canonicalPair(r.name, p.r.name))) sc += 40;
-        }
-        if (sc < bestSc) { bestSc = sc; bestCands = [i]; }
-        else if (sc === bestSc) bestCands.push(i);
-      }
-      const idx = bestCands[Math.floor(Math.random() * bestCands.length)];
-      const chosen = pool.splice(idx, 1)[0];
+    const chosenSeats = optimizeSeatAssignment(remaining, freeSeats, placed, st.cfg, avoidMap, usePrev);
+    remaining.forEach((r, i) => {
+      const chosen = chosenSeats[i];
+      if (!chosen) return;
       st.map.set(chosen.key, r);
       r._seat = chosen;
-      placed.push({ r, s: chosen });
     });
     st.draftQueue = [];
     st.draftHistory = [];

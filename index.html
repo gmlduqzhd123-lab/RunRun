@@ -75,6 +75,7 @@
   html[data-ui-theme="dark"] .seat-cell.pinned { background: rgba(250, 204, 21, .16); border-color: #facc15; }
   html[data-ui-theme="dark"] .seat-cell .sc-pin { color: #fde047; }
   html[data-ui-theme="dark"] .seat-desk.draft-open { background: rgba(56, 189, 248, .14); border-color: #38bdf8; }
+  html[data-ui-theme="dark"] .seat-desk.draft-open:hover { background: rgba(56, 189, 248, .28); border-color: #7dd3fc; }
   html[data-ui-theme="dark"] .seat-desk.selected, html[data-ui-theme="dark"] .team-member.selected, html[data-ui-theme="dark"] .role-card.selected {
     background: rgba(56, 189, 248, .22); border-color: #38bdf8;
   }
@@ -83,8 +84,10 @@
   html[data-ui-theme="dark"] .btn.survival-bot { background: rgba(251, 113, 133, .18); border-color: rgba(251, 113, 133, .45); color: #fda4af; }
   html[data-ui-theme="dark"] .btn.survival-bot:hover { background: rgba(251, 113, 133, .28); }
   html[data-ui-theme="dark"] .btn.danger { border-color: rgba(251, 113, 133, .4); }
+  html[data-ui-theme="dark"] .btn.danger:hover { background: rgba(251, 113, 133, .28); }
   html[data-ui-theme="dark"] #result { background: rgba(2, 6, 23, .82); }
   html[data-ui-theme="dark"] .ri .tag { color: #e2e8f0 !important; }
+  html[data-ui-theme="dark"] .ri .tag.tag-sky { color: #7dd3fc !important; border-color: rgba(56, 189, 248, .42); }
   * { box-sizing: border-box; }
   html, body {
     margin: 0; padding: 0; height: 100%; background: var(--surface); color: var(--text);
@@ -671,19 +674,23 @@
   .team-members { display: flex; flex-wrap: wrap; gap: 5px; }
   .team-member {
     font-size: 12.5px; font-weight: 600; background: var(--surface); border: 1.5px solid var(--line);
-    padding: 4px 6px 4px 8px; border-radius: 9px; display: inline-flex; align-items: center; gap: 5px;
-    color: var(--text); cursor: pointer; transition: transform .1s, border-color .15s, background .15s, box-shadow .15s;
+    padding: 0; border-radius: 9px; display: inline-flex; align-items: center; gap: 0;
+    color: var(--text); transition: transform .1s, border-color .15s, background .15s, box-shadow .15s;
   }
   .team-member:hover { border-color: var(--sky); background: var(--panel2); }
   .team-member.selected { border-color: #0284c7; background: #e0f2fe; box-shadow: 0 0 0 3px rgba(2, 132, 199, .24); }
   .team-member.leader { border-color: #f59e0b; background: #fffbeb; font-weight: 800; }
   html[data-ui-theme="dark"] .team-member.leader { background: rgba(245, 158, 11, .18); border-color: #fbbf24; }
-  .tm-crown {
-    border: 0; background: none; padding: 0 2px; font-size: 12px; line-height: 1; cursor: pointer;
-    opacity: .34; transition: opacity .14s, transform .14s;
+  .tm-pick {
+    border: 0; background: none; padding: 4px 4px 4px 8px; border-radius: 7px 0 0 7px;
+    display: inline-flex; align-items: center; gap: 5px; font: inherit; color: inherit; cursor: pointer;
   }
-  .team-member:hover .tm-crown { opacity: .72; }
-  .team-member.leader .tm-crown { opacity: 1; transform: scale(1.1); }
+  .tm-crown {
+    border: 0; background: none; padding: 4px 6px 4px 3px; border-radius: 0 7px 7px 0; font-size: 12px; line-height: 1; cursor: pointer;
+    opacity: .36; transition: opacity .14s, transform .14s;
+  }
+  .team-member:hover .tm-crown, .tm-crown:focus-visible { opacity: .82; }
+  .team-member.leader .tm-crown { opacity: 1; transform: scale(1.08); }
 
   /* 역할·미션 1:1 매칭 설정 & 결과 카드 */
   .role-opts-box { padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
@@ -739,9 +746,9 @@
     padding: 1px 6px; min-width: 20px; text-align: center;
   }
   .backup-row {
-    display: flex; align-items: center; gap: 6px; padding-top: 6px; border-top: 1px solid var(--line);
+    display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding-top: 6px; border-top: 1px solid var(--line);
   }
-  .backup-row .btn { flex: 1; min-height: 30px; padding: 4px 8px; font-size: 11.5px; }
+  .backup-row .btn { flex: 1 1 112px; min-height: 30px; padding: 4px 8px; font-size: 11.5px; }
 
   /* 오늘의 공정성 통계 모달 */
   .stats-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
@@ -797,6 +804,7 @@
   .ri .n { min-width: 38px; height: 24px; border-radius: 7px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 12px; background: var(--panel2); color: var(--muted); flex: 0 0 auto; font-variant-numeric: tabular-nums; }
   .ri .nm { flex: 1; min-width: 44px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .ri .tag { font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 6px; flex: 0 1 auto; max-width: 86px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ri .tag.tag-sky { background: var(--sky-soft); color: #0369a1; border: 1px solid #bae6fd; }
   .ri .s { font-size: 12px; color: var(--muted); flex: 0 0 auto; font-variant-numeric: tabular-nums; }
   .ri.w { background: #fffbeb; border-color: #fde68a; }
   .ri.last-w { background: var(--danger-soft); border-color: #fecdd3; }
@@ -1042,6 +1050,7 @@
     #app { display: none !important; }
     #printArea { display: block !important; width: 100%; text-align: center; }
     #printArea img { max-width: 100%; max-height: 96vh; width: auto; height: auto; display: block; margin: 0 auto; object-fit: contain; }
+    #printArea.print-landscape img { max-height: 94vh; max-width: 100%; }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -1158,7 +1167,7 @@
                 <span class="count-badge" id="nameCount"></span>
                 <span class="absent-badge" id="absentBadge"></span>
                 <span class="predict-badge" id="predictBadge"></span>
-                <span class="dup-badge" id="dupBadge" title="누르면 중복 이름을 정리해요"></span>
+                <span class="dup-badge" id="dupBadge" title="누르면 동명이인에 1·2 번호를 붙여 모두 유지해요"></span>
               </div>
               <div class="field-actions">
                 <button type="button" class="mini-btn" id="predictToggleBtn" aria-expanded="false">⭐ 예측</button>
@@ -1182,6 +1191,7 @@
               <div class="drawer-tools">
                 <button type="button" class="btn ghost" id="importFileBtn" title="TXT·CSV 파일(UTF-8/EUC-KR 자동 인식)">파일 불러오기</button>
                 <input type="file" id="importFileInput" accept=".txt,.csv,text/plain,text/csv" hidden>
+                <button type="button" class="btn ghost" id="numberDupsBtn" title="동명이인 뒤에 1·2 번호를 붙여 모든 학생을 유지해요">동명이인 번호</button>
                 <button type="button" class="btn ghost" id="dedupeNames">중복 제거</button>
                 <button type="button" class="btn ghost" id="shuffleNames">섞기</button>
                 <button type="button" class="btn ghost" id="clearNames">비우기</button>
@@ -1194,8 +1204,9 @@
                 </span>
               </div>
               <div class="backup-row">
-                <button type="button" class="btn ghost" id="exportBackupBtn" title="저장된 반 명단과 규칙을 JSON 파일로 백업">💾 명단 백업 (JSON)</button>
+                <button type="button" class="btn ghost" id="exportBackupBtn" title="저장된 반 명단·자리 배치·비공개 규칙을 JSON 파일로 백업">💾 명단 백업 (JSON)</button>
                 <button type="button" class="btn ghost" id="importBackupBtn" title="다른 기기에서 백업한 JSON 파일 불러오기">📂 백업 복원</button>
+                <button type="button" class="btn ghost" id="shareWithRulesBtn" title="교사용 비공개 규칙(고정석·기피 규칙)까지 포함한 교사 전용 링크 복사">🔒 규칙 포함 링크</button>
                 <input type="file" id="importBackupInput" accept=".json,application/json" hidden>
               </div>
             </div>
@@ -1648,6 +1659,7 @@
         <div class="team-edit-bar" id="teamEditBar">
           <span class="seat-map-hint" id="teamEditHint">두 학생을 차례로 누르면 모둠 맞교환 · 👑 눌러 모둠장 지정</span>
           <div class="seat-map-btns">
+            <button type="button" class="btn chip" id="teamUndoBtn" style="display:none;" title="방금 편집 되돌리기 (Ctrl+Z)">↩ 되돌리기</button>
             <button type="button" class="btn chip" id="teamRandomLeaderBtn">👑 모둠장 랜덤 지정</button>
             <button type="button" class="btn chip" id="teamResetNamesBtn" style="display:none;">이름 초기화</button>
           </div>
@@ -1657,6 +1669,9 @@
       <div id="roleResultWrap">
         <div class="role-edit-bar" id="roleEditBar">
           <span class="seat-map-hint" id="roleEditHint">두 카드를 차례로 누르면 담당 학생을 맞바꿀 수 있어요</span>
+          <div class="seat-map-btns">
+            <button type="button" class="btn chip" id="roleUndoBtn" style="display:none;" title="방금 맞바꾸기 되돌리기 (Ctrl+Z)">↩ 되돌리기</button>
+          </div>
         </div>
         <div class="role-grid" id="roleResultGrid"></div>
       </div>
@@ -1676,6 +1691,7 @@
         <div class="seat-map-bar">
           <span class="seat-map-hint" id="seatMapHint">두 자리를 차례로 누르면 서로 맞바꿀 수 있어요</span>
           <div class="seat-map-btns">
+            <button type="button" class="btn chip" id="seatSwapUndoBtn" style="display:none;" title="방금 자리 이동 되돌리기 (Ctrl+Z)">↩ 되돌리기</button>
             <button type="button" class="btn chip" id="seatViewToggleBtn">👀 학생 시점 (칠판 위)</button>
             <button type="button" class="btn chip" id="seatSaveHistBtn">🗓️ 현재 자리 기억</button>
           </div>
@@ -3312,6 +3328,8 @@
   const STORAGE_KEY = 'runrun_state_v1';
   const PRESET_KEY = 'runrun_presets_v1';
   const SEAT_HIST_KEY = 'runrun_seat_prev_v1';
+  const SEAT_HIST_PRESET_PREFIX = 'runrun_seat_prev_preset_v1:';
+  const presetSeatHistKey = name => SEAT_HIST_PRESET_PREFIX + encodeURIComponent(String(name || '').trim());
   const todayHistoryKey = () => {
     const d = new Date();
     return `runrun_hist_${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -3323,6 +3341,7 @@
   let roleText = '';
   let roleWrap = false;
   let presets = [];
+  let activePresetName = '';
   let sessionHistory = []; // { round, mode, label, summary, pickedNames }
   let originalRoster = null;
   let absentSet = new Set();
@@ -3362,12 +3381,20 @@
   function saveJson(key, val) {
     try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
   }
+  function sanitizeSeatHistory(raw) {
+    return (raw && typeof raw === 'object' && raw.seatByName && typeof raw.seatByName === 'object') ? raw : null;
+  }
+  function loadSeatHistoryForClass(presetName = activePresetName) {
+    const raw = presetName ? loadJson(presetSeatHistKey(presetName), null) : loadJson(SEAT_HIST_KEY, null);
+    return sanitizeSeatHistory(raw);
+  }
   function savePrefs() {
     saveJson(STORAGE_KEY, {
       title: titleEl.value,
       names: namesEl.value,
       mode,
       uiTheme,
+      activePresetName,
       winnerCount: +$('#winnerCount').value || 1,
       teamCount: +$('#teamCount').value || 4,
       teamAssign,
@@ -3485,9 +3512,36 @@
     el.textContent = msg; el.classList.add('show');
     toast(msg);
   }
+  const sheetFocusReturn = new WeakMap();
+  function getFocusableIn(container) {
+    if (!container) return [];
+    return [...container.querySelectorAll('button:not([disabled]), [href], input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])')]
+      .filter(el => el.offsetParent !== null && getComputedStyle(el).visibility !== 'hidden');
+  }
+  function syncSheetA11y(sheetEl, on) {
+    if (!sheetEl) return;
+    const wasOpen = sheetEl.classList.contains('show');
+    if (on && !wasOpen) {
+      const active = document.activeElement;
+      if (active && active !== document.body && !sheetEl.contains(active)) sheetFocusReturn.set(sheetEl, active);
+      sheetEl.classList.add('show');
+      const card = sheetEl.querySelector('.sheet-card') || sheetEl;
+      const items = getFocusableIn(card);
+      if (items.length) items[0].focus({ preventScroll: true });
+    } else if (!on && wasOpen) {
+      sheetEl.classList.remove('show');
+      const ret = sheetFocusReturn.get(sheetEl);
+      sheetFocusReturn.delete(sheetEl);
+      if (ret && ret.isConnected && ret.offsetParent !== null && typeof ret.focus === 'function') {
+        ret.focus({ preventScroll: true });
+      }
+    } else {
+      sheetEl.classList.toggle('show', on);
+    }
+  }
   function setSettingsOpen(open) {
     const on = !!open;
-    $('#settingsSheet').classList.toggle('show', on);
+    syncSheetA11y($('#settingsSheet'), on);
     $('#settingsBtn').classList.toggle('active', on);
     $('#settingsBtn').setAttribute('aria-expanded', String(on));
   }
@@ -3727,8 +3781,8 @@
   let seatEditTool = 'toggle'; // 'toggle' | 'pin'
   function setSeatSheetOpen(open) {
     const on = !!open;
-    $('#seatSheet').classList.toggle('show', on);
     if (on) renderSeatEditor();
+    syncSheetA11y($('#seatSheet'), on);
   }
   $('#seatEditBtn').onclick = () => setSeatSheetOpen(true);
   $('#seatCloseBtn').onclick = () => setSeatSheetOpen(false);
@@ -3976,7 +4030,10 @@
   $('#seatLiveCallout').addEventListener('change', () => { seatConfig.liveSeatCallout = $('#seatLiveCallout').checked; savePrefs(); });
   $('#seatClearPrevBtn').onclick = () => {
     seatPrevHistory = null;
-    try { localStorage.removeItem(SEAT_HIST_KEY); } catch (e) {}
+    try {
+      localStorage.removeItem(SEAT_HIST_KEY);
+      if (activePresetName) localStorage.removeItem(presetSeatHistKey(activePresetName));
+    } catch (e) {}
     renderSeatEditor();
     toast('저장된 직전 자리 기록을 지웠어요');
   };
@@ -4004,7 +4061,7 @@
     $('#nameCount').textContent = !n ? '' : activeN < n ? `(참가 ${activeN}/${n}명)` : `(${n}명)`;
     const unique = new Set(list).size, dups = n - unique;
     const db = $('#dupBadge');
-    if (dups > 0) { db.textContent = `중복 ${dups}명`; db.style.display = 'inline-block'; }
+    if (dups > 0) { db.textContent = `동명이인 ${dups}명 · 번호 붙이기`; db.style.display = 'inline-block'; }
     else db.style.display = 'none';
     const pickedToday = getTodayPickedSet().size;
     $('#todayPickedBadge').textContent = pickedToday ? `(오늘 ${pickedToday}명)` : '';
@@ -4140,8 +4197,16 @@
     toast(`${p.name} 프리셋을 적용했어요`);
   });
 
-  // URL 해시(#r=...)로 학급 명단·설정 공유 (세부 설정·자리·역할·모둠 규칙 포함)
-  function encodeShareState() {
+  function sanitizeTeamAvoids(arr) {
+    if (!Array.isArray(arr)) return [];
+    return arr.filter(p => Array.isArray(p) && p.length === 2 && typeof p[0] === 'string' && typeof p[1] === 'string' && p[0] && p[1] && p[0] !== p[1]).slice(0, 30).map(([a, b]) => [a, b]);
+  }
+  function hasSecretRules() {
+    return Object.keys(seatConfig.pins || {}).length > 0 || (seatConfig.avoids || []).length > 0 || teamAvoids.length > 0;
+  }
+
+  // URL 해시(#r=...)로 학급 명단·설정 공유 (기본 링크는 교사용 비공개 규칙 제외)
+  function encodeShareState(includeSecret = false) {
     const payload = {
       t: titleEl.value.trim(),
       n: parseNames().join('\n'),
@@ -4157,17 +4222,22 @@
     if (itemStyle !== 'party') payload.is = itemStyle;
     if (fogFinish) payload.ff = 1;
     if (mode === 'seat') {
-      payload.sc = {
+      const sc = {
         preset: seatConfig.preset, rows: seatConfig.rows, cols: seatConfig.cols,
         assignMode: seatConfig.assignMode, fillRule: seatConfig.fillRule,
-        disabled: seatConfig.disabled, pins: seatConfig.pins, avoids: seatConfig.avoids,
+        disabled: seatConfig.disabled,
       };
+      if (includeSecret) {
+        sc.pins = seatConfig.pins;
+        sc.avoids = seatConfig.avoids;
+      }
+      payload.sc = sc;
     }
     if (mode === 'role') {
       payload.ro = parseRoles().join('\n');
       if (roleWrap) payload.rw = 1;
     }
-    if (mode === 'team' && teamAvoids.length) payload.tav = teamAvoids;
+    if (includeSecret && mode === 'team' && teamAvoids.length) payload.tav = teamAvoids;
     const bytes = new TextEncoder().encode(JSON.stringify(payload));
     let bin = '';
     bytes.forEach(b => { bin += String.fromCharCode(b); });
@@ -4183,22 +4253,48 @@
       return JSON.parse(new TextDecoder('utf-8').decode(bytes));
     } catch (e) { return null; }
   }
-  $('#shareLinkBtn').onclick = () => {
+  function copyShareLink(includeSecret) {
     if (!parseNames().length) { showSetupError('공유할 참가자 명단을 먼저 입력해 주세요.'); return; }
-    const encoded = encodeShareState();
+    const encoded = encodeShareState(includeSecret);
     const url = `${location.origin}${location.pathname}#r=${encoded}`;
-    if (url.length > 4000) { toast('명단이 길어 일부 메신저에서 링크가 잘릴 수 있어요'); }
     copyText(url);
-    toast('명단·설정 공유 링크를 복사했어요');
-  };
+    if (url.length > 4000) {
+      toast('링크를 복사했어요 (명단이 길어 일부 메신저에서 잘릴 수 있어요)');
+    } else if (includeSecret) {
+      toast('🔒 비공개 규칙 포함 교사 전용 링크를 복사했어요 (학생 공유 주의)');
+    } else if (hasSecretRules()) {
+      toast('🔗 공유 링크를 복사했어요 (🔒 비공개 규칙은 제외됨)');
+    } else {
+      toast('🔗 명단·설정 공유 링크를 복사했어요');
+    }
+  }
+  $('#shareLinkBtn').onclick = () => copyShareLink(false);
+  $('#shareWithRulesBtn').onclick = () => copyShareLink(true);
 
   function applyPreset(p) {
     namesEl.value = p.names;
-    if (p.title) titleEl.value = p.title;
+    if (typeof p.title === 'string') titleEl.value = p.title;
+    activePresetName = p.name || '';
     originalRoster = null;
     absentSet.clear();
+    predictSet.clear();
+    if (p.seatConfig && typeof p.seatConfig === 'object') {
+      seatConfig = sanitizeSeatConfig(p.seatConfig);
+    }
+    if (Array.isArray(p.teamAvoids)) {
+      teamAvoids = sanitizeTeamAvoids(p.teamAvoids);
+    }
+    if (typeof p.roleText === 'string') {
+      roleText = p.roleText;
+      $('#roleListInput').value = roleText;
+    }
+    if (typeof p.roleWrap === 'boolean') {
+      roleWrap = p.roleWrap;
+      $('#roleWrapToggle').checked = roleWrap;
+    }
+    seatPrevHistory = loadSeatHistoryForClass(activePresetName);
     updateCount();
-    toast(`"${p.name}" 명단을 불러왔어요`);
+    toast(`"${p.name}" 반 명단과 설정을 불러왔어요`);
   }
   function renderPresets() {
     const listEl = $('#presetList');
@@ -4213,14 +4309,16 @@
       const loadBtn = document.createElement('button');
       loadBtn.type = 'button';
       loadBtn.textContent = `${p.name} (${cnt})`;
-      loadBtn.title = `"${p.name}" 명단 불러오기`;
+      loadBtn.title = `"${p.name}" 명단·설정 불러오기`;
       loadBtn.onclick = () => applyPreset(p);
       const delBtn = document.createElement('button');
       delBtn.type = 'button'; delBtn.className = 'del'; delBtn.textContent = '×';
       delBtn.setAttribute('aria-label', `${p.name} 명단 삭제`);
       delBtn.onclick = () => {
-        presets.splice(idx, 1);
+        const removed = presets.splice(idx, 1)[0];
+        if (removed && activePresetName === removed.name) activePresetName = '';
         saveJson(PRESET_KEY, presets);
+        savePrefs();
         renderPresets();
         toast(`"${p.name}" 명단을 삭제했어요`);
       };
@@ -4237,7 +4335,7 @@
   $('#presetAddBtn').onclick = () => {
     if (!parseNames().length) { showSetupError('저장할 참가자 명단을 먼저 입력해 주세요.'); return; }
     $('#presetForm').classList.add('show');
-    $('#presetNameInput').value = titleEl.value.trim().slice(0, 16) || `명단 ${presets.length + 1}`;
+    $('#presetNameInput').value = activePresetName || titleEl.value.trim().slice(0, 16) || `명단 ${presets.length + 1}`;
     $('#presetNameInput').focus(); $('#presetNameInput').select();
   };
   $('#presetSaveCancel').onclick = () => $('#presetForm').classList.remove('show');
@@ -4247,13 +4345,26 @@
     const names = namesEl.value.trim();
     if (!parseNames(names).length) { toast('참가자 명단이 비어 있어요'); return; }
     const existing = presets.findIndex(p => p.name === name);
-    const entry = { name, names, title: titleEl.value.trim() };
+    const entry = {
+      name,
+      names,
+      title: titleEl.value.trim(),
+      seatConfig: sanitizeSeatConfig(seatConfig),
+      teamAvoids: sanitizeTeamAvoids(teamAvoids),
+      roleText,
+      roleWrap,
+    };
     if (existing >= 0) presets[existing] = entry;
     else { presets.unshift(entry); if (presets.length > 12) presets.pop(); }
+    activePresetName = name;
+    if (seatPrevHistory && !loadJson(presetSeatHistKey(name), null)) {
+      saveJson(presetSeatHistKey(name), seatPrevHistory);
+    }
     saveJson(PRESET_KEY, presets);
+    savePrefs();
     renderPresets();
     $('#presetForm').classList.remove('show');
-    toast(`"${name}" 명단을 저장했어요`);
+    toast(`"${name}" 명단과 반별 규칙을 저장했어요`);
   }
   $('#presetSaveConfirm').onclick = commitPresetSave;
   $('#presetNameInput').addEventListener('keydown', e => {
@@ -4261,15 +4372,25 @@
     else if (e.key === 'Escape') $('#presetForm').classList.remove('show');
   });
 
-  // 명단 프리셋·규칙 JSON 백업/복원
+  // 명단 프리셋·자리 배치·비공개 규칙 JSON 백업/복원 (v2)
   $('#exportBackupBtn').onclick = () => {
+    const seatHistoriesByPreset = {};
+    presets.forEach(p => {
+      const h = sanitizeSeatHistory(loadJson(presetSeatHistKey(p.name), null));
+      if (h) seatHistoriesByPreset[p.name] = h;
+    });
     const payload = {
-      version: 1,
+      version: 2,
       exportedAt: new Date().toISOString(),
       presets,
-      teamAvoids,
+      activePresetName,
+      seatConfig: sanitizeSeatConfig(seatConfig),
+      seatPrevHistory,
+      seatHistoriesByPreset,
+      teamAvoids: sanitizeTeamAvoids(teamAvoids),
       roleText,
       roleWrap,
+      uiTheme,
     };
     const d = new Date();
     const stamp = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
@@ -4290,6 +4411,10 @@
             const nm = p.name.trim().slice(0, 16);
             if (!nm || !parseNames(p.names).length) return;
             const entry = { name: nm, names: p.names, title: typeof p.title === 'string' ? p.title : '' };
+            if (p.seatConfig && typeof p.seatConfig === 'object') entry.seatConfig = sanitizeSeatConfig(p.seatConfig);
+            if (Array.isArray(p.teamAvoids)) entry.teamAvoids = sanitizeTeamAvoids(p.teamAvoids);
+            if (typeof p.roleText === 'string') entry.roleText = p.roleText;
+            if (typeof p.roleWrap === 'boolean') entry.roleWrap = p.roleWrap;
             const idx = presets.findIndex(x => x.name === nm);
             if (idx >= 0) presets[idx] = entry; else presets.push(entry);
             added++;
@@ -4298,8 +4423,23 @@
           saveJson(PRESET_KEY, presets);
           renderPresets();
         }
+        if (data.seatConfig && typeof data.seatConfig === 'object') {
+          seatConfig = sanitizeSeatConfig(data.seatConfig);
+        }
+        if (data.seatHistoriesByPreset && typeof data.seatHistoriesByPreset === 'object') {
+          Object.entries(data.seatHistoriesByPreset).forEach(([k, v]) => {
+            const h = sanitizeSeatHistory(v);
+            if (k && h) saveJson(presetSeatHistKey(k), h);
+          });
+        }
+        const restoredHist = sanitizeSeatHistory(data.seatPrevHistory);
+        if (restoredHist) {
+          seatPrevHistory = restoredHist;
+          saveJson(SEAT_HIST_KEY, restoredHist);
+        }
+        if (typeof data.activePresetName === 'string') activePresetName = data.activePresetName;
         if (Array.isArray(data.teamAvoids)) {
-          teamAvoids = data.teamAvoids.filter(p => Array.isArray(p) && p.length === 2 && typeof p[0] === 'string' && typeof p[1] === 'string' && p[0] !== p[1]).slice(0, 30);
+          teamAvoids = sanitizeTeamAvoids(data.teamAvoids);
         }
         if (typeof data.roleText === 'string') {
           roleText = data.roleText;
@@ -4309,8 +4449,12 @@
           roleWrap = data.roleWrap;
           $('#roleWrapToggle').checked = roleWrap;
         }
+        if (data.uiTheme === 'dark' || data.uiTheme === 'light') {
+          setUiTheme(data.uiTheme, false);
+        }
         updateCount();
-        toast(added ? `📂 명단 ${added}개와 설정을 복원했어요` : '📂 백업 설정을 복원했어요');
+        savePrefs();
+        toast(added ? `📂 명단 ${added}개와 자리·규칙 설정을 복원했어요` : '📂 백업 설정을 복원했어요');
       } catch (err) {
         toast('올바른 백업 JSON 파일이 아니에요');
       }
@@ -4455,7 +4599,7 @@
   function setStatsOpen(open) {
     const on = !!open;
     if (on) renderStatsSheet();
-    $('#statsSheet').classList.toggle('show', on);
+    syncSheetA11y($('#statsSheet'), on);
   }
   $('#openStatsSetupBtn').onclick = () => setStatsOpen(true);
   $('#openStatsResultBtn').onclick = () => setStatsOpen(true);
@@ -4551,12 +4695,12 @@
     const cnt = clamp(Math.floor(n) || 20, 2, 60);
     $('#numCount').value = cnt;
     namesEl.value = Array.from({ length: cnt }, (_, i) => `${i + 1}번`).join('\n');
-    originalRoster = null; absentSet.clear();
+    activePresetName = ''; originalRoster = null; absentSet.clear(); predictSet.clear();
     updateCount();
   }
   $$('.num-chip').forEach(b => b.onclick = () => fillNumbers(+b.dataset.num));
   $('#genNumbers').onclick = () => fillNumbers(+$('#numCount').value);
-  $('#clearNames').onclick = () => { namesEl.value = ''; originalRoster = null; absentSet.clear(); updateCount(); };
+  $('#clearNames').onclick = () => { namesEl.value = ''; activePresetName = ''; originalRoster = null; absentSet.clear(); predictSet.clear(); updateCount(); };
   function dedupeRoster() {
     const list = parseNames();
     const seen = new Set(), out = [];
@@ -4565,8 +4709,30 @@
     namesEl.value = out.join('\n'); updateCount();
     toast(`중복 ${list.length - out.length}명을 제거했어요`);
   }
+  function numberDuplicateRoster() {
+    const list = parseNames();
+    const totals = new Map();
+    list.forEach(n => totals.set(n, (totals.get(n) || 0) + 1));
+    const dupNames = [...totals.values()].filter(c => c > 1).length;
+    if (!dupNames) { toast('동명이인이 없어요'); return; }
+    const used = new Set(list.filter(n => totals.get(n) === 1));
+    const seq = new Map();
+    const out = list.map(n => {
+      if (totals.get(n) === 1) return n;
+      let k = (seq.get(n) || 0) + 1;
+      while (used.has(`${n}${k}`)) k++;
+      seq.set(n, k);
+      const label = `${n}${k}`;
+      used.add(label);
+      return label;
+    });
+    namesEl.value = out.join('\n');
+    updateCount();
+    toast(`동명이인 ${dupNames}그룹에 1·2 번호를 붙여 모두 유지했어요`);
+  }
   $('#dedupeNames').onclick = dedupeRoster;
-  $('#dupBadge').onclick = dedupeRoster;
+  $('#numberDupsBtn').onclick = numberDuplicateRoster;
+  $('#dupBadge').onclick = numberDuplicateRoster;
   $('#shuffleNames').onclick = () => {
     const list = parseNames();
     if (list.length < 2) { toast('섞을 참가자가 2명 이상 필요해요'); return; }
@@ -4584,7 +4750,7 @@
       const { names: list, wasTable } = smartExtractTableNames(text);
       if (!list.length) { showSetupError('파일에서 참가자 이름을 찾지 못했어요.'); return; }
       namesEl.value = list.slice(0, 60).join('\n');
-      originalRoster = null; absentSet.clear();
+      activePresetName = ''; originalRoster = null; absentSet.clear(); predictSet.clear();
       updateCount();
       const baseMsg = wasTable ? `표에서 이름 ${Math.min(list.length, 60)}명을 추출했어요` : `${Math.min(list.length, 60)}명을 불러왔어요`;
       toast(list.length > 60 ? `${baseMsg} (전체 ${list.length}명 중 앞 60명)` : baseMsg);
@@ -5616,6 +5782,7 @@
     if (!Object.keys(payload.seatByName).length) return;
     seatPrevHistory = payload;
     saveJson(SEAT_HIST_KEY, payload);
+    if (activePresetName) saveJson(presetSeatHistKey(activePresetName), payload);
     if (!silent) toast('🗓️ 현재 자리표를 기억했어요 · 다음 자리뽑기 때 자동 회피에 반영돼요');
   }
   function buildAvoidMap(cfg) {
@@ -5627,6 +5794,28 @@
       m.get(a).add(b); m.get(b).add(a);
     });
     return m;
+  }
+  function findSeatAvoidConflict(cfg, map, seatByKey, focusNames = null) {
+    const avoidMap = buildAvoidMap(cfg);
+    if (!avoidMap.size) return null;
+    const placed = [];
+    map.forEach((r, k) => {
+      const s = seatByKey.get(k);
+      if (r && s) placed.push({ r, s });
+    });
+    const focusSet = focusNames ? new Set(focusNames.filter(Boolean)) : null;
+    for (let i = 0; i < placed.length; i++) {
+      const a = placed[i];
+      const av = avoidMap.get(a.r.name);
+      if (!av) continue;
+      for (let j = i + 1; j < placed.length; j++) {
+        const b = placed[j];
+        if (!av.has(b.r.name)) continue;
+        if (focusSet && !focusSet.has(a.r.name) && !focusSet.has(b.r.name)) continue;
+        if (seatPairPenalty(cfg, a.s, b.s) > 0) return [a.r.name, b.r.name];
+      }
+    }
+    return null;
   }
   const AVOID_WEIGHT = 10; // 교사 지정 '떨어뜨려 앉히기'는 직전 자리 회피(25/40) 및 줄 순서 선호보다 절대 우선
   function pairConstraintCost(cfg, nameA, seatA, nameB, seatB, avoidMap, prevBuds) {
@@ -7856,6 +8045,25 @@
   $('#game').addEventListener('contextmenu', e => e.preventDefault());
 
   window.addEventListener('keydown', e => {
+    // 열려 있는 모달 시트 내부로 Tab 키 포커스 트랩
+    if (e.key === 'Tab') {
+      const openSheets = ['#statsSheet', '#seatSheet', '#settingsSheet'].map(sel => $(sel)).filter(el => el && el.classList.contains('show'));
+      if (openSheets.length) {
+        const sheet = openSheets[0];
+        const card = sheet.querySelector('.sheet-card') || sheet;
+        const items = getFocusableIn(card);
+        if (items.length) {
+          const first = items[0], last = items[items.length - 1];
+          const cur = document.activeElement;
+          if (e.shiftKey) {
+            if (!card.contains(cur) || cur === first) { e.preventDefault(); last.focus(); }
+          } else {
+            if (!card.contains(cur) || cur === last) { e.preventDefault(); first.focus(); }
+          }
+        }
+        return;
+      }
+    }
     if (e.code === 'Escape' && !e.repeat) {
       if ($('#statsSheet').classList.contains('show')) {
         e.preventDefault(); setStatsOpen(false); return;
@@ -7887,6 +8095,17 @@
     const tag = (document.activeElement && document.activeElement.tagName) || '';
     if (tag === 'INPUT' || tag === 'TEXTAREA') return;
     if ($('#result').style.display === 'flex') {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey && !e.repeat) {
+        if (raceMode === 'seat' && lastSeatState && !lastSeatState.draftQueue.length && lastSeatState.swapHistory.length) {
+          e.preventDefault(); $('#seatSwapUndoBtn').click(); return;
+        }
+        if (raceMode === 'team' && teamUndoStack.length) {
+          e.preventDefault(); $('#teamUndoBtn').click(); return;
+        }
+        if (raceMode === 'role' && roleUndoStack.length) {
+          e.preventDefault(); $('#roleUndoBtn').click(); return;
+        }
+      }
       if (e.code === 'Space' && $('#skipRevealBtn').style.display !== 'none') {
         e.preventDefault(); skipRevealNow();
       } else if (e.code === 'Escape' && $('#result').classList.contains('present')) {
@@ -7917,6 +8136,41 @@
   let lastRoles = []; // [{ idx, role, runner }]
   let teamSwapSel = null; // { ti, mi }
   let roleSwapSel = null; // index in lastRoles
+  let teamUndoStack = [];
+  let roleUndoStack = [];
+
+  function findTeamAvoidConflict(teams, focusNames = null) {
+    if (!teamAvoids.length || !teams.length) return null;
+    const avMap = new Map();
+    teamAvoids.forEach(([a, b]) => {
+      if (!a || !b || a === b) return;
+      if (!avMap.has(a)) avMap.set(a, new Set());
+      if (!avMap.has(b)) avMap.set(b, new Set());
+      avMap.get(a).add(b); avMap.get(b).add(a);
+    });
+    const focusSet = focusNames ? new Set(focusNames.filter(Boolean)) : null;
+    for (const t of teams) {
+      for (let i = 0; i < t.members.length; i++) {
+        const a = t.members[i].name;
+        const av = avMap.get(a);
+        if (!av) continue;
+        for (let j = i + 1; j < t.members.length; j++) {
+          const b = t.members[j].name;
+          if (!av.has(b)) continue;
+          if (focusSet && !focusSet.has(a) && !focusSet.has(b)) continue;
+          return [a, b, t.label];
+        }
+      }
+    }
+    return null;
+  }
+  function pushTeamUndo() {
+    teamUndoStack.push(lastTeams.map(t => ({
+      num: t.num, label: t.label, color: t.color,
+      members: t.members.map(m => ({ ...m })),
+    })));
+    if (teamUndoStack.length > 30) teamUndoStack.shift();
+  }
 
   function getTeamLabel(teamNum) {
     const t = lastTeams.find(x => x.num === teamNum);
@@ -7992,6 +8246,7 @@
     wrap.classList.add('show');
     const hasCustomName = lastTeams.some(t => t.label !== `${t.num}모둠`);
     $('#teamResetNamesBtn').style.display = hasCustomName ? '' : 'none';
+    $('#teamUndoBtn').style.display = teamUndoStack.length ? '' : 'none';
     $('#teamEditHint').textContent = teamSwapSel
       ? '바꿀 대상 학생을 한 번 더 눌러 주세요 (같은 학생 클릭 시 취소)'
       : '두 학생을 차례로 누르면 모둠 맞교환 · 👑 눌러 모둠장 지정 · 모둠명 클릭해 수정';
@@ -8013,7 +8268,8 @@
         inp.type = 'text'; inp.className = 'team-name-input'; inp.maxLength = 16; inp.value = t.label;
         inp.setAttribute('aria-label', `${t.num}모둠 이름 입력`);
         const commit = () => {
-          t.label = inp.value.trim() || `${t.num}모둠`;
+          const nextLbl = inp.value.trim() || `${t.num}모둠`;
+          if (nextLbl !== t.label) { pushTeamUndo(); t.label = nextLbl; }
           renderTeamResult();
           renderRankTable();
         };
@@ -8035,27 +8291,15 @@
       memWrap.className = 'team-members';
       t.members.forEach((m, mi) => {
         const isSel = teamSwapSel && teamSwapSel.ti === ti && teamSwapSel.mi === mi;
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'team-member' + (isSel ? ' selected' : '') + (m.leader ? ' leader' : '');
-        btn.innerHTML = `<span class="dot" style="background:${m.color}"></span><span>${escapeHtml(m.name)}</span>`;
-        const crown = document.createElement('span');
-        crown.className = 'tm-crown';
-        crown.role = 'button';
-        crown.title = m.leader ? '모둠장 해제' : '모둠장으로 지정';
-        crown.textContent = '👑';
-        crown.onclick = ev => {
-          ev.stopPropagation();
-          const next = !m.leader;
-          t.members.forEach(x => { x.leader = false; });
-          m.leader = next;
-          SFX.reveal();
-          renderTeamResult();
-          renderRankTable();
-          toast(next ? `👑 ${t.label} 모둠장: ${m.name}` : `${m.name} 모둠장 지정을 해제했어요`);
-        };
-        btn.appendChild(crown);
-        btn.onclick = () => {
+        const pill = document.createElement('div');
+        pill.className = 'team-member' + (isSel ? ' selected' : '') + (m.leader ? ' leader' : '');
+
+        const pickBtn = document.createElement('button');
+        pickBtn.type = 'button';
+        pickBtn.className = 'tm-pick';
+        pickBtn.setAttribute('aria-pressed', String(!!isSel));
+        pickBtn.innerHTML = `<span class="dot" style="background:${m.color}"></span><span class="tm-name">${escapeHtml(m.name)}</span>`;
+        pickBtn.onclick = () => {
           if (!teamSwapSel) {
             teamSwapSel = { ti, mi };
             renderTeamResult();
@@ -8066,6 +8310,7 @@
             renderTeamResult();
             return;
           }
+          pushTeamUndo();
           const aTeam = lastTeams[teamSwapSel.ti], bTeam = lastTeams[ti];
           const aMem = aTeam.members[teamSwapSel.mi], bMem = bTeam.members[mi];
           aTeam.members[teamSwapSel.mi] = bMem;
@@ -8077,16 +8322,52 @@
           SFX.reveal();
           renderTeamResult();
           renderRankTable();
-          toast(`🔄 ${aMem.name} ↔ ${bMem.name} 모둠을 맞바꿨어요`);
+          const conflict = findTeamAvoidConflict(lastTeams, [aMem.name, bMem.name]);
+          if (conflict) {
+            toast(`⚠️ 주의: 기피 규칙(${conflict[0]} ↔ ${conflict[1]})이 ${conflict[2]}에 함께 배치됐어요`);
+          } else {
+            toast(`🔄 ${aMem.name} ↔ ${bMem.name} 모둠을 맞바꿨어요`);
+          }
         };
-        memWrap.appendChild(btn);
+
+        const crown = document.createElement('button');
+        crown.type = 'button';
+        crown.className = 'tm-crown';
+        crown.setAttribute('aria-pressed', String(!!m.leader));
+        crown.setAttribute('aria-label', `${m.name} ${m.leader ? '모둠장 해제' : '모둠장으로 지정'}`);
+        crown.title = m.leader ? '모둠장 해제' : '모둠장으로 지정';
+        crown.textContent = '👑';
+        crown.onclick = () => {
+          pushTeamUndo();
+          const next = !m.leader;
+          t.members.forEach(x => { x.leader = false; });
+          m.leader = next;
+          SFX.reveal();
+          renderTeamResult();
+          renderRankTable();
+          toast(next ? `👑 ${t.label} 모둠장: ${m.name}` : `${m.name} 모둠장 지정을 해제했어요`);
+        };
+
+        pill.append(pickBtn, crown);
+        memWrap.appendChild(pill);
       });
       box.append(head, memWrap);
       tg.appendChild(box);
     });
   }
+  $('#teamUndoBtn').onclick = () => {
+    if (!teamUndoStack.length) return;
+    lastTeams = teamUndoStack.pop();
+    lastTeams.forEach(t => t.members.forEach(m => { if (m.runner) m.runner._team = t.num; }));
+    teamSwapSel = null;
+    SFX.good();
+    renderTeamResult();
+    renderRankTable();
+    toast('↩ 방금 모둠 편집을 되돌렸어요');
+  };
   $('#teamRandomLeaderBtn').onclick = () => {
     if (!lastTeams.length) return;
+    pushTeamUndo();
     lastTeams.forEach(t => {
       t.members.forEach(m => { m.leader = false; });
       if (t.members.length) t.members[Math.floor(Math.random() * t.members.length)].leader = true;
@@ -8097,6 +8378,7 @@
     toast('👑 모든 모둠의 모둠장을 랜덤 지정했어요');
   };
   $('#teamResetNamesBtn').onclick = () => {
+    pushTeamUndo();
     lastTeams.forEach(t => { t.label = `${t.num}모둠`; });
     renderTeamResult();
     renderRankTable();
@@ -8120,6 +8402,7 @@
     const wrap = $('#roleResultWrap'), grid = $('#roleResultGrid');
     if (!lastRoles.length) { wrap.classList.remove('show'); return; }
     wrap.classList.add('show');
+    $('#roleUndoBtn').style.display = roleUndoStack.length ? '' : 'none';
     $('#roleEditHint').textContent = roleSwapSel != null
       ? '맞바꿀 다른 역할 카드를 눌러 주세요 (같은 카드 클릭 시 취소)'
       : '두 카드를 차례로 누르면 담당 학생을 맞바꿀 수 있어요';
@@ -8133,6 +8416,8 @@
       btn.onclick = () => {
         if (roleSwapSel == null) { roleSwapSel = idx; renderRoleResult(); return; }
         if (roleSwapSel === idx) { roleSwapSel = null; renderRoleResult(); return; }
+        roleUndoStack.push(lastRoles.map(it => it.runner));
+        if (roleUndoStack.length > 30) roleUndoStack.shift();
         const a = lastRoles[roleSwapSel], b = lastRoles[idx];
         const tmpR = a.runner;
         a.runner = b.runner; b.runner = tmpR;
@@ -8146,6 +8431,21 @@
       grid.appendChild(btn);
     });
   }
+  $('#roleUndoBtn').onclick = () => {
+    if (!roleUndoStack.length) return;
+    const prevRunners = roleUndoStack.pop();
+    lastRoles.forEach((it, idx) => {
+      if (prevRunners[idx]) {
+        it.runner = prevRunners[idx];
+        it.runner._role = it.role;
+      }
+    });
+    roleSwapSel = null;
+    SFX.good();
+    renderRoleResult();
+    renderRankTable();
+    toast('↩ 방금 역할 맞바꾸기를 되돌렸어요');
+  };
 
   function buildHighlights(ranking) {
     const out = [];
@@ -8238,6 +8538,8 @@
 
     const draftBar = $('#seatDraftBar');
     draftBar.classList.toggle('show', inDraft);
+    const swapUndoBtn = $('#seatSwapUndoBtn');
+    if (swapUndoBtn) swapUndoBtn.style.display = (!inDraft && st.swapHistory && st.swapHistory.length) ? '' : 'none';
     if (inDraft) {
       const cur = st.draftQueue[0];
       const rk = cur.rank || (lastRanking.indexOf(cur) + 1);
@@ -8312,12 +8614,17 @@
             st.draftHistory.push({ runner, key });
             st.lastPopKey = key;
             SFX.reveal();
+            const draftConflict = findSeatAvoidConflict(cfg, st.map, st.seatByKey, [runner.name]);
             if (st.draftQueue.length === 0) {
               if (!motionCalm()) startConfetti();
               SFX.fanfare(); SFX.cheer(true);
               saveCurrentSeatHistory(cfg, st.map, true);
               speak('모든 자리 배정이 완료되었습니다!', true);
-              toast('🎉 모든 학생의 자리 선택이 완료되었어요!');
+              toast(draftConflict
+                ? `⚠️ 완료 · 거리두기 규칙(${draftConflict[0]} ↔ ${draftConflict[1]}) 인접 주의`
+                : '🎉 모든 학생의 자리 선택이 완료되었어요!');
+            } else if (draftConflict) {
+              toast(`⚠️ 거리두기 규칙(${draftConflict[0]} ↔ ${draftConflict[1]})과 인접한 자리예요`);
             }
             renderSeatResult();
             renderRankTable();
@@ -8335,12 +8642,21 @@
               const fromKey = st.swapKey;
               const a = st.map.get(fromKey) || null;
               const b = st.map.get(key) || null;
+              if (!st.swapHistory) st.swapHistory = [];
+              st.swapHistory.push({ fromKey, toKey: key, prevA: a, prevB: b });
+              if (st.swapHistory.length > 30) st.swapHistory.shift();
               if (a) { st.map.set(key, a); a._seat = st.seatByKey.get(key) || null; } else st.map.delete(key);
               if (b) { st.map.set(fromKey, b); b._seat = st.seatByKey.get(fromKey) || null; } else st.map.delete(fromKey);
               st.swapKey = null;
               st.lastPopKey = key;
+              saveCurrentSeatHistory(cfg, st.map, true);
               SFX.good();
-              toast(a && b ? `🔄 ${a.name} ↔ ${b.name} 자리를 바꿨어요` : `🪑 ${a.name} 자리를 이동했어요`);
+              const conflict = findSeatAvoidConflict(cfg, st.map, st.seatByKey, [a && a.name, b && b.name]);
+              if (conflict) {
+                toast(`⚠️ 주의: 거리두기 규칙(${conflict[0]} ↔ ${conflict[1]})과 인접한 자리예요 (되돌리기 가능)`);
+              } else {
+                toast(a && b ? `🔄 ${a.name} ↔ ${b.name} 자리를 바꿨어요` : `🪑 ${a.name} 자리를 이동했어요`);
+              }
               renderSeatResult();
               renderRankTable();
             }
@@ -8352,6 +8668,22 @@
     st.lastPopKey = null;
   }
 
+  $('#seatSwapUndoBtn').onclick = () => {
+    if (!lastSeatState || !lastSeatState.swapHistory || !lastSeatState.swapHistory.length) return;
+    const st = lastSeatState;
+    const last = st.swapHistory.pop();
+    if (last.prevA) { st.map.set(last.fromKey, last.prevA); last.prevA._seat = st.seatByKey.get(last.fromKey) || null; }
+    else st.map.delete(last.fromKey);
+    if (last.prevB) { st.map.set(last.toKey, last.prevB); last.prevB._seat = st.seatByKey.get(last.toKey) || null; }
+    else st.map.delete(last.toKey);
+    st.swapKey = null;
+    st.lastPopKey = last.fromKey;
+    saveCurrentSeatHistory(st.cfg, st.map, true);
+    SFX.good();
+    renderSeatResult();
+    renderRankTable();
+    toast('↩ 방금 자리 이동을 되돌렸어요');
+  };
   $('#seatViewToggleBtn').onclick = () => {
     if (!lastSeatState) return;
     lastSeatState.cfg.teacherView = !lastSeatState.cfg.teacherView;
@@ -8427,9 +8759,9 @@
       const tag = tc
         ? `<span class="tag" style="background:${tc}24;color:#0f172a;border:1px solid ${tc}66">${escapeHtml(teamLbl)}</span>`
         : isSeat && r._seat
-          ? `<span class="tag" style="background:var(--sky-soft);color:#0369a1;border:1px solid #bae6fd">${escapeHtml(r._seat.label)}</span>`
+          ? `<span class="tag tag-sky">${escapeHtml(r._seat.label)}</span>`
           : isRole && r._role
-            ? `<span class="tag" style="background:var(--sky-soft);color:#0369a1;border:1px solid #bae6fd">${escapeHtml(r._role)}</span>`
+            ? `<span class="tag tag-sky">${escapeHtml(r._role)}</span>`
             : '';
       return `<div class="${cls}" style="animation-delay:${Math.min(i, 24) * 0.02}s"><span class="n">${rank}위</span><span class="dot" style="background:${r.color}"></span><span class="nm">${escapeHtml(r.name)}</span>${tag}<span class="s">${st}</span></div>`;
     }).join('');
@@ -8509,7 +8841,7 @@
     const ranking = currentOrder();
     lastRanking = ranking; resultTime = new Date();
     ranking.forEach(r => { r._team = 0; r._role = ''; });
-    teamSwapSel = null; roleSwapSel = null; lastAwards = [];
+    teamSwapSel = null; roleSwapSel = null; teamUndoStack = []; roleUndoStack = []; lastAwards = [];
     lastTeams = raceMode === 'team' ? buildTeams(ranking) : [];
     lastRoles = raceMode === 'role' ? buildRoles(ranking) : [];
     lastSeatState = null;
@@ -8528,11 +8860,11 @@
           if (r) { map.set(k, r); r._seat = seatByKey.get(k); pinnedRunners.add(r); }
         });
         const draftQueue = ranking.filter(r => !pinnedRunners.has(r));
-        lastSeatState = { cfg, map, seatByKey, draftQueue, draftHistory: [], swapKey: null, lastPopKey: null };
+        lastSeatState = { cfg, map, seatByKey, draftQueue, draftHistory: [], swapHistory: [], swapKey: null, lastPopKey: null };
       } else {
         const useLive = liveSeatState && liveSeatState.cfg.liveSeatCallout ? liveSeatState.map : null;
         const { map } = allocateSeats(ranking, cfg, seatPrevHistory, useLive);
-        lastSeatState = { cfg, map, seatByKey, draftQueue: [], draftHistory: [], swapKey: null, lastPopKey: null };
+        lastSeatState = { cfg, map, seatByKey, draftQueue: [], draftHistory: [], swapHistory: [], swapKey: null, lastPopKey: null };
         saveCurrentSeatHistory(cfg, map, true);
       }
     }
@@ -9403,6 +9735,16 @@
     const cvEl = renderResultCanvas(d);
     const img = $('#printSheetImg');
     if (!img) { window.print(); return; }
+    const isLand = cvEl.width > cvEl.height * 1.15;
+    let ps = document.getElementById('printPageStyle');
+    if (!ps) {
+      ps = document.createElement('style');
+      ps.id = 'printPageStyle';
+      document.head.appendChild(ps);
+    }
+    ps.textContent = `@media print { @page { size: ${isLand ? 'landscape' : 'portrait'}; margin: 8mm; } }`;
+    const area = $('#printArea');
+    if (area) area.classList.toggle('print-landscape', isLand);
     let printed = false;
     const fire = () => {
       if (printed) return;
@@ -9488,13 +9830,16 @@
     if (!shared || typeof shared !== 'object' || typeof shared.n !== 'string' || !shared.n.trim()) return false;
     if (typeof shared.t === 'string') titleEl.value = shared.t;
     namesEl.value = shared.n;
+    activePresetName = '';
     if (shared.w) $('#winnerCount').value = clamp(Math.floor(shared.w), 1, 60);
     if (shared.tc) $('#teamCount').value = clamp(Math.floor(shared.tc), 2, 20);
     if (shared.sc && typeof shared.sc === 'object') seatConfig = sanitizeSeatConfig(shared.sc);
     if (typeof shared.ro === 'string') { roleText = shared.ro; $('#roleListInput').value = roleText; }
     if (typeof shared.rw !== 'undefined') { roleWrap = !!shared.rw; $('#roleWrapToggle').checked = roleWrap; }
     if (Array.isArray(shared.tav)) {
-      teamAvoids = shared.tav.filter(p => Array.isArray(p) && p.length === 2 && typeof p[0] === 'string' && typeof p[1] === 'string' && p[0] !== p[1]).slice(0, 30);
+      teamAvoids = sanitizeTeamAvoids(shared.tav);
+    } else if (shared.m === 'team') {
+      teamAvoids = [];
     }
     absentSet.clear();
     predictSet.clear();
@@ -9519,19 +9864,18 @@
     renderPresets();
     sessionHistory = loadJson(todayHistoryKey(), []);
     if (!Array.isArray(sessionHistory)) sessionHistory = [];
-    const prevSeatRaw = loadJson(SEAT_HIST_KEY, null);
-    seatPrevHistory = (prevSeatRaw && typeof prevSeatRaw === 'object' && prevSeatRaw.seatByName) ? prevSeatRaw : null;
     const saved = loadJson(STORAGE_KEY, null);
     if (saved && typeof saved === 'object') {
       if (typeof saved.title === 'string') titleEl.value = saved.title;
       if (typeof saved.names === 'string') namesEl.value = saved.names;
+      if (typeof saved.activePresetName === 'string') activePresetName = saved.activePresetName;
       if (saved.winnerCount) $('#winnerCount').value = clamp(Math.floor(saved.winnerCount), 1, 60);
       if (saved.teamCount) $('#teamCount').value = clamp(Math.floor(saved.teamCount), 2, 20);
       if (typeof saved.fastFinish === 'boolean') $('#fastFinish').checked = saved.fastFinish;
       if (typeof saved.autoExcludePicked === 'boolean') $('#autoExcludePicked').checked = saved.autoExcludePicked;
       if (Array.isArray(saved.absentNames)) absentSet = new Set(saved.absentNames.filter(x => typeof x === 'string'));
       if (Array.isArray(saved.predictNames)) predictSet = new Set(saved.predictNames.filter(x => typeof x === 'string').slice(0, 3));
-      if (Array.isArray(saved.teamAvoids)) teamAvoids = saved.teamAvoids.filter(p => Array.isArray(p) && p.length === 2 && typeof p[0] === 'string' && typeof p[1] === 'string' && p[0] !== p[1]).slice(0, 30);
+      if (Array.isArray(saved.teamAvoids)) teamAvoids = sanitizeTeamAvoids(saved.teamAvoids);
       if (typeof saved.roleText === 'string') { roleText = saved.roleText; $('#roleListInput').value = roleText; }
       if (typeof saved.roleWrap === 'boolean') { roleWrap = saved.roleWrap; $('#roleWrapToggle').checked = roleWrap; }
       setUiTheme(saved.uiTheme || 'light', false);
@@ -9561,6 +9905,7 @@
       setFogFinish(false, false);
       seatConfig = defaultSeatConfig();
     }
+    seatPrevHistory = loadSeatHistoryForClass(activePresetName) || sanitizeSeatHistory(loadJson(SEAT_HIST_KEY, null));
     setModeUI(mode);
     updateLengthUI(raceLength);
     updateItemAmountUI(itemAmount);

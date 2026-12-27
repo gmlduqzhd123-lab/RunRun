@@ -114,11 +114,13 @@ for (const width of [390, 1280]) {
   await page.close();
 }
 
-// 자리뽑기 회귀 점검: 빈자리가 있는 8석(2×4)에 2명 + 떨어뜨려 앉히기 설정 시 짝꿍/인접 배정이 절대 발생하지 않아야 함
+// 자리뽑기 회귀 점검: 8석(2×4) 2명 거리두기 + 수동 이동 시 직전 자리 자동 갱신 + 실행취소 + 가로 인쇄
 {
-  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const page = await context.newPage();
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
+  await page.addInitScript(() => { window.__printCalled = 0; window.print = () => { window.__printCalled++; }; });
   await page.goto(url, { waitUntil: 'load' });
   await page.click('.mode .btn[data-mode="seat"]');
   await page.fill('#names', '학생A\n학생B');
@@ -147,10 +149,187 @@ for (const width of [390, 1280]) {
   if (areBuddies || areAdjacent) {
     problems.push(`자리뽑기 떨어뜨려 앉히기 실패 (8석 2명): ${keys.join(', ')}`);
   }
+
+  // 수동 자리 이동 → 직전 자리 기록 자동 동기화 + 실행 취소(↩ 되돌리기) 점검
+  const beforeMove = await page.evaluate(() => {
+    const occ = document.querySelector('#seatResultGrid .seat-desk:not(.empty):not(.void)');
+    const emp = document.querySelector('#seatResultGrid .seat-desk.empty');
+    return { fromKey: occ?.dataset.seatKey, name: occ?.querySelector('.nm')?.textContent.trim(), toKey: emp?.dataset.seatKey };
+  });
+  await page.click(`#seatResultGrid .seat-desk[data-seat-key="${beforeMove.fromKey}"]`);
+  await page.click(`#seatResultGrid .seat-desk[data-seat-key="${beforeMove.toKey}"]`);
+  const afterMoveHist = await page.evaluate(() => JSON.parse(localStorage.getItem('runrun_seat_prev_v1') || '{}').seatByName || {});
+  if (afterMoveHist[beforeMove.name] !== beforeMove.toKey) {
+    problems.push(`자리 수동 이동 후 직전 자리 기록 자동 갱신 실패 (${afterMoveHist[beforeMove.name]} !== ${beforeMove.toKey})`);
+  }
+  await page.click('#seatSwapUndoBtn');
+  const afterUndoHist = await page.evaluate(() => JSON.parse(localStorage.getItem('runrun_seat_prev_v1') || '{}').seatByName || {});
+  if (afterUndoHist[beforeMove.name] !== beforeMove.fromKey) {
+    problems.push(`자리 이동 되돌리기 후 직전 자리 기록 복구 실패 (${afterUndoHist[beforeMove.name]} !== ${beforeMove.fromKey})`);
+  }
+
+  // 자리표 인쇄 가로 방향(@page landscape) 자동 적용 점검
+  await page.click('#printBtn');
+  const printLandOk = await page.evaluate(() => (document.getElementById('printPageStyle')?.textContent || '').includes('landscape'));
+  if (!printLandOk) problems.push('자리표 인쇄 시 가로(@page landscape) 방향 스타일이 적용되지 않음');
+
   if (errors.length) problems.push(`자리뽑기 회귀 점검 오류: ${errors.slice(0, 3).join(' | ')}`);
-  await page.close();
+  await context.close();
+}
+
+// 교실 핵심 기능 회귀 점검: 다크모드 · 동명이인 번호 · 공유 링크 비공개 규칙 보호 · 반별 프리셋 · 백업 영속화 · 모둠/역할 편집 & 접근성
+{
+  const fs = await import('fs');
+  const os = await import('os');
+  const path = await import('path');
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, acceptDownloads: true });
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  await page.addInitScript(() => {
+    window.__lastClipText = '';
+    try {
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true,
+        value: { writeText: async (t) => { window.__lastClipText = t; } },
+      });
+    } catch {}
+  });
+  await page.goto(url, { waitUntil: 'load' });
+
+  // 1) 다크모드 전환 및 새로고침 유지
+  await page.click('#darkModeBtn');
+  await page.reload({ waitUntil: 'load' });
+  if ((await page.evaluate(() => document.documentElement.getAttribute('data-ui-theme'))) !== 'dark') {
+    problems.push('칠판 다크 모드가 새로고침 후 유지되지 않음');
+  }
+
+  // 2) 동명이인 자동 번호 붙이기
+  await page.fill('#names', '김민준\n이서연\n김민준\n박지후');
+  await page.click('#rosterToolsBtn');
+  await page.click('#numberDupsBtn');
+  const numbered = await page.inputValue('#names');
+  if (!numbered.includes('김민준1') || !numbered.includes('김민준2')) {
+    problems.push(`동명이인 번호 붙이기 실패: ${numbered}`);
+  }
+
+  // 3) 공유 링크 비공개 규칙 보호 (기본 링크 제외 vs 규칙 포함 링크 포함)
+  await page.click('.mode .btn[data-mode="team"]');
+  await page.fill('#names', '민수\n지영\n철수\n유진');
+  await page.fill('#teamCount', '2');
+  await page.dispatchEvent('#teamCount', 'change');
+  await page.click('#teamRulesDetails summary');
+  await page.selectOption('#teamAvoidA', '민수');
+  await page.selectOption('#teamAvoidB', '지영');
+  await page.click('#teamAvoidAddBtn');
+  await page.click('#shareLinkBtn');
+  await page.waitForTimeout(100);
+  const pubUrl = await page.evaluate(() => window.__lastClipText);
+  const decodeHash = u => {
+    const h = u.split('#r=')[1] || '';
+    const bin = atob(h.replace(/-/g, '+').replace(/_/g, '/'));
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return JSON.parse(new TextDecoder('utf-8').decode(bytes));
+  };
+  const pubPayload = decodeHash(pubUrl);
+  if (pubPayload.tav) problems.push('기본 공유 링크에 교사용 비공개 모둠 기피 규칙(tav)이 노출됨');
+
+  await page.click('#shareWithRulesBtn');
+  await page.waitForTimeout(100);
+  const secUrl = await page.evaluate(() => window.__lastClipText);
+  const secPayload = decodeHash(secUrl);
+  if (!Array.isArray(secPayload.tav) || secPayload.tav.length !== 1) {
+    problems.push('규칙 포함 교사 전용 링크에 모둠 기피 규칙(tav)이 포함되지 않음');
+  }
+
+  // 4) 반별 프리셋 규칙 분리 + 예측 초기화 + JSON 백업/복원 새로고침 영속화
+  await page.click('.mode .btn[data-mode="role"]');
+  await page.click('.role-tpl[data-tpl="clean"]');
+  await page.click('#predictToggleBtn');
+  await page.click('#predictChips .absent-chip:first-child');
+  await page.click('#presetAddBtn');
+  await page.fill('#presetNameInput', '3학년 1반');
+  await page.click('#presetSaveConfirm');
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#exportBackupBtn')]);
+  const dlPath = await dl.path();
+  const backupData = JSON.parse(fs.readFileSync(dlPath, 'utf8'));
+  if (backupData.version !== 2 || !backupData.seatConfig || !Array.isArray(backupData.teamAvoids)) {
+    problems.push('JSON 백업 v2 스키마(seatConfig/teamAvoids) 누락');
+  }
+  const tmpBackup = path.join(os.tmpdir(), `runrun_backup_${Date.now()}.json`);
+  fs.writeFileSync(tmpBackup, JSON.stringify(backupData), 'utf8');
+  await page.evaluate(() => localStorage.clear());
+  await page.reload({ waitUntil: 'load' });
+  await page.click('#rosterToolsBtn');
+  await page.setInputFiles('#importBackupInput', tmpBackup);
+  await page.waitForTimeout(250);
+  await page.reload({ waitUntil: 'load' });
+  const afterRestore = await page.evaluate(() => {
+    const st = JSON.parse(localStorage.getItem('runrun_state_v1') || '{}');
+    return { avoids: (st.teamAvoids || []).length, roleHasClean: (st.roleText || '').includes('칠판 닦기') };
+  });
+  try { fs.unlinkSync(tmpBackup); } catch {}
+  if (afterRestore.avoids !== 1 || !afterRestore.roleHasClean) {
+    problems.push(`JSON 백업 복원 후 새로고침 영속화 실패: ${JSON.stringify(afterRestore)}`);
+  }
+
+  // 5) 모둠 모드: 중첩 버튼 없는 접근성 + 스왑 + 실행취소 + 통계 모달 포커스 복귀
+  await page.click('.mode .btn[data-mode="team"]');
+  await page.fill('#names', '민수\n지영\n철수\n유진');
+  await page.click('#settingsBtn');
+  await page.click('.len[data-len="short"]');
+  await page.click('.amt[data-amt="none"]');
+  await page.click('#settingsDoneBtn');
+  await page.click('#startBtn');
+  await page.click('#speedBtn');
+  await page.click('#speedBtn');
+  await page.waitForFunction(() => getComputedStyle(document.querySelector('#result')).display === 'flex', null, { timeout: 15000 });
+  if (await page.locator('#skipRevealBtn').isVisible()) await page.click('#skipRevealBtn');
+  await page.waitForFunction(() => document.querySelectorAll('#teamGrid .team-member').length === 4, null, { timeout: 5000 });
+  const a11yCrownOk = await page.evaluate(() => {
+    const crown = document.querySelector('#teamGrid .tm-crown');
+    return !!crown && crown.tagName === 'BUTTON' && !crown.parentElement.closest('button');
+  });
+  if (!a11yCrownOk) problems.push('모둠장 👑 버튼이 중첩 없는 독립 <button> 요소가 아님');
+  await page.click('#teamGrid .team-box:nth-child(1) .team-member:first-child .tm-pick');
+  await page.click('#teamGrid .team-box:nth-child(2) .team-member:first-child .tm-pick');
+  const teamUndoShown = await page.locator('#teamUndoBtn').isVisible();
+  if (!teamUndoShown) problems.push('모둠 맞교환 후 되돌리기 버튼(#teamUndoBtn)이 표시되지 않음');
+  await page.click('#teamUndoBtn');
+
+  // 통계 시트 포커스 이동 및 Esc 복귀 점검
+  await page.focus('#openStatsResultBtn');
+  await page.click('#openStatsResultBtn');
+  const focusInStats = await page.evaluate(() => document.querySelector('#statsSheet').contains(document.activeElement));
+  await page.keyboard.press('Escape');
+  const focusReturned = await page.evaluate(() => document.activeElement?.id === 'openStatsResultBtn');
+  if (!focusInStats || !focusReturned) {
+    problems.push(`통계 시트 키보드 포커스 관리 실패 (in:${focusInStats}, ret:${focusReturned})`);
+  }
+
+  // 6) 역할 모드: 맞교환 + 실행취소 점검
+  await page.click('#backBtn');
+  await page.click('.mode .btn[data-mode="role"]');
+  await page.click('.role-tpl[data-tpl="clean"]');
+  await page.click('#startBtn');
+  await page.click('#speedBtn');
+  await page.click('#speedBtn');
+  await page.waitForFunction(() => getComputedStyle(document.querySelector('#result')).display === 'flex', null, { timeout: 15000 });
+  if (await page.locator('#skipRevealBtn').isVisible()) await page.click('#skipRevealBtn');
+  await page.waitForFunction(() => document.querySelectorAll('#roleResultGrid .role-card').length === 4, null, { timeout: 5000 });
+  const rBefore = await page.locator('#roleResultGrid .role-card:first-child .rc-who').textContent();
+  await page.click('#roleResultGrid .role-card:nth-child(1)');
+  await page.click('#roleResultGrid .role-card:nth-child(2)');
+  await page.click('#roleUndoBtn');
+  const rAfterUndo = await page.locator('#roleResultGrid .role-card:first-child .rc-who').textContent();
+  if (rBefore !== rAfterUndo) problems.push(`역할 맞바꾸기 되돌리기 실패 (${rBefore} !== ${rAfterUndo})`);
+
+  if (errors.length) problems.push(`교실 기능 회귀 점검 오류: ${errors.slice(0, 3).join(' | ')}`);
+  await context.close();
 }
 
 await browser.close();
 if (problems.length) { console.error('점검 실패\n- ' + problems.join('\n- ')); process.exit(1); }
-console.log('점검 통과: 설정·경기·결과 화면, 자리뽑기 거리두기 회귀, 반응형 레이아웃, 오류 없음 확인');
+console.log('점검 통과: 설정·경기·결과, 자리/모둠/역할 회귀, 공유 보안, 백업 영속화, 다크모드·접근성, 반응형 레이아웃 확인');
+

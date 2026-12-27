@@ -20,6 +20,9 @@ for (const width of [390, 1280]) {
     const top = document.querySelector('.ys-top')?.getBoundingClientRect();
     const card = document.querySelector('#setup .card')?.getBoundingClientRect();
     const topOverlap = !!(top && card && top.bottom > card.top + 1 && top.left < card.right && top.right > card.left);
+    const setupClipped = [...document.querySelectorAll('.mode .btn, #startBtn, #darkModeBtn, #settingsBtn')].some(
+      el => el.getBoundingClientRect().right > innerWidth + 1
+    );
     return {
       title: document.title.trim(),
       install: !!document.querySelector('[data-ys-install],.install-btn,#installApp,.install-button')
@@ -28,11 +31,13 @@ for (const width of [390, 1280]) {
         || [...document.querySelectorAll('button,a')].some(b => /\bQR\b/i.test(b.textContent)),
       overflow: document.documentElement.scrollWidth - innerWidth,
       topOverlap,
+      setupClipped,
     };
   });
   if (!check.title) problems.push(`${width}px: 제목(<title>)이 비어 있음`);
   if (!check.install || !check.qr) problems.push(`${width}px: 📲 설치·📱 QR 버튼이 없음`);
   if (width === 390 && check.overflow > 1) problems.push(`390px: 설정 화면이 옆으로 ${check.overflow}px 넘침`);
+  if (width === 390 && check.setupClipped) problems.push('390px: 설정 화면 탭·버튼이 화면 오른쪽 밖으로 잘림');
   if (check.topOverlap) problems.push(`${width}px: 상단 설치/QR 버튼이 설정 카드와 겹침`);
 
   // 경기 시작 → 세부 설정 시트 · HUD/컨트롤 · 결과 화면 점검

@@ -21,6 +21,7 @@
     --subtle: #94a3b8;
     --ink: #0f172a;
     --ink-hover: #1e293b;
+    --ink-text: #ffffff;
     --accent: #f59e0b;
     --accent-deep: #d97706;
     --accent-ink: #1f1300;
@@ -38,6 +39,52 @@
     --radius-sm: 9px;
     --font-sans: "Wanted Sans Variable", "Wanted Sans", "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   }
+  html[data-ui-theme="dark"] {
+    color-scheme: dark;
+    --surface: #0f172a;
+    --panel: #1e293b;
+    --panel2: #283548;
+    --panel3: #334155;
+    --line: #334155;
+    --line-strong: #475569;
+    --text: #f8fafc;
+    --muted: #cbd5e1;
+    --subtle: #94a3b8;
+    --ink: #38bdf8;
+    --ink-hover: #0ea5e9;
+    --ink-text: #082f49;
+    --ok: #10b981;
+    --ok-soft: rgba(16, 185, 129, .18);
+    --sky: #38bdf8;
+    --sky-soft: rgba(56, 189, 248, .18);
+    --danger: #fb7185;
+    --danger-soft: rgba(251, 113, 133, .18);
+  }
+  html[data-ui-theme="dark"] .session-strip { border-color: rgba(56, 189, 248, .35); color: #7dd3fc; }
+  html[data-ui-theme="dark"] .session-strip .link-btn { color: #7dd3fc !important; }
+  html[data-ui-theme="dark"] .hl-chip { border-color: rgba(56, 189, 248, .38); color: #7dd3fc; }
+  html[data-ui-theme="dark"] .hl-chip.gold { background: rgba(251, 191, 36, .18); border-color: rgba(251, 191, 36, .48); color: #fde68a; }
+  html[data-ui-theme="dark"] .hl-chip.hot { border-color: rgba(251, 113, 133, .45); color: #fda4af; }
+  html[data-ui-theme="dark"] .ri.w { background: rgba(251, 191, 36, .15); border-color: rgba(251, 191, 36, .4); }
+  html[data-ui-theme="dark"] .ri.last-w { background: rgba(251, 113, 133, .16); border-color: rgba(251, 113, 133, .4); }
+  html[data-ui-theme="dark"] .pd.p1 .who { color: #fde047; }
+  html[data-ui-theme="dark"] .predict-badge, html[data-ui-theme="dark"] .dup-badge,
+  html[data-ui-theme="dark"] .absent-chip.pick, html[data-ui-theme="dark"] .pf-stamp {
+    background: rgba(251, 191, 36, .2); border-color: rgba(251, 191, 36, .5); color: #fde68a;
+  }
+  html[data-ui-theme="dark"] .seat-cell.pinned { background: rgba(250, 204, 21, .16); border-color: #facc15; }
+  html[data-ui-theme="dark"] .seat-cell .sc-pin { color: #fde047; }
+  html[data-ui-theme="dark"] .seat-desk.draft-open { background: rgba(56, 189, 248, .14); border-color: #38bdf8; }
+  html[data-ui-theme="dark"] .seat-desk.selected, html[data-ui-theme="dark"] .team-member.selected, html[data-ui-theme="dark"] .role-card.selected {
+    background: rgba(56, 189, 248, .22); border-color: #38bdf8;
+  }
+  html[data-ui-theme="dark"] .btn.survival-top { background: rgba(16, 185, 129, .18); border-color: rgba(52, 211, 153, .45); color: #6ee7b7; }
+  html[data-ui-theme="dark"] .btn.survival-top:hover { background: rgba(16, 185, 129, .28); }
+  html[data-ui-theme="dark"] .btn.survival-bot { background: rgba(251, 113, 133, .18); border-color: rgba(251, 113, 133, .45); color: #fda4af; }
+  html[data-ui-theme="dark"] .btn.survival-bot:hover { background: rgba(251, 113, 133, .28); }
+  html[data-ui-theme="dark"] .btn.danger { border-color: rgba(251, 113, 133, .4); }
+  html[data-ui-theme="dark"] #result { background: rgba(2, 6, 23, .82); }
+  html[data-ui-theme="dark"] .ri .tag { color: #e2e8f0 !important; }
   * { box-sizing: border-box; }
   html, body {
     margin: 0; padding: 0; height: 100%; background: var(--surface); color: var(--text);
@@ -66,7 +113,7 @@
 
   /* 좌측: 가림 없는 라이브 트랙 스테이지 */
   .split-stage {
-    position: relative; overflow: hidden; background: #0f172a;
+    position: relative; overflow: hidden; background: #0f172a; min-width: 0;
     display: flex; flex-direction: column; justify-content: space-between;
     padding: 20px 24px 26px; min-height: 100%;
   }
@@ -100,9 +147,9 @@
     margin: 6px 0 0; font-size: 14px; font-weight: 500; color: rgba(241, 245, 249, .86);
     line-height: 1.45; max-width: 440px;
   }
-  .stage-pills { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .stage-pills { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; max-width: 100%; }
   .glass-pill {
-    display: inline-flex; align-items: center; gap: 2px; padding: 4px; border-radius: 999px;
+    display: inline-flex; align-items: center; gap: 2px; padding: 4px; border-radius: 999px; max-width: 100%;
     background: rgba(15, 23, 42, .78); border: 1px solid rgba(255, 255, 255, .2);
     box-shadow: 0 4px 14px rgba(15, 23, 42, .24);
   }
@@ -114,52 +161,52 @@
   .glass-pill button:hover { color: #fff; background: rgba(255, 255, 255, .1); }
   .glass-pill button.on { background: #fff; color: #0f172a; font-weight: 700; box-shadow: 0 2px 8px rgba(0, 0, 0, .18); }
 
-  /* 우측: 화이트 미니멀 컨트롤 패널 */
+  /* 우측: 화이트/칠판 다크 컨트롤 패널 */
   .split-panel {
-    background: var(--surface); border-left: 1px solid var(--line);
+    background: var(--surface); border-left: 1px solid var(--line); min-width: 0;
     padding: 24px 28px 20px; display: flex; flex-direction: column; justify-content: space-between;
     gap: 16px; min-height: 100%; overflow-y: auto;
   }
-  .panel-body { display: flex; flex-direction: column; gap: 15px; width: 100%; max-width: 480px; margin: 0 auto; }
+  .panel-body { display: flex; flex-direction: column; gap: 14px; width: 100%; max-width: 480px; margin: 0 auto; }
   .panel-footer { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 480px; margin: 0 auto; padding-top: 4px; }
 
-  .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .panel-head { display: flex; align-items: center; gap: 8px; }
   .mode {
-    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; flex: 1;
+    display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px; flex: 1;
     background: var(--panel2); padding: 4px; border-radius: 13px;
   }
   .mode .btn {
-    border: 0; background: transparent; color: var(--muted); font-size: 13px; font-weight: 600;
+    border: 0; background: transparent; color: var(--muted); font-size: 12.5px; font-weight: 600;
     padding: 8px 2px; min-height: 36px; border-radius: 9px; cursor: pointer; white-space: nowrap;
     transition: background .16s, color .16s, box-shadow .16s;
   }
   .mode .btn:hover { color: var(--text); }
-  .mode .btn.on { background: var(--ink); color: #fff; font-weight: 700; box-shadow: 0 2px 8px rgba(15, 23, 42, .16); }
+  .mode .btn.on { background: var(--ink); color: var(--ink-text); font-weight: 700; box-shadow: 0 2px 8px rgba(15, 23, 42, .16); }
 
-  .head-icons { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+  .head-icons { display: flex; align-items: center; gap: 5px; flex: 0 0 auto; }
   .icon-btn {
-    position: relative; width: 38px; height: 38px; border-radius: 11px; border: 1px solid var(--line);
+    position: relative; width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--line);
     background: var(--surface); color: var(--muted); cursor: pointer;
     display: inline-flex; align-items: center; justify-content: center;
     transition: background .15s, color .15s, border-color .15s;
   }
   .icon-btn:hover { background: var(--panel2); color: var(--text); border-color: var(--line-strong); }
-  .icon-btn.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .icon-btn.active { background: var(--ink); color: var(--ink-text); border-color: var(--ink); }
   .icon-btn.has-dot::after {
     content: ""; position: absolute; top: 6px; right: 6px; width: 6px; height: 6px;
     border-radius: 50%; background: var(--sky);
   }
 
-  /* 노션 스타일 무테 제목 입력 */
-  .title-row { margin: -4px 0 -2px; }
+  /* 노션 스타일 무테 제목 입력 + 우측 유틸 아이콘 */
+  .title-row { display: flex; align-items: center; gap: 8px; margin: -2px 0 -2px; }
   .title-input {
-    width: 100%; border: 0; border-bottom: 1px solid transparent; background: transparent;
+    flex: 1; min-width: 0; border: 0; border-bottom: 1px solid transparent; background: transparent;
     padding: 6px 2px; font-size: 17px; font-weight: 700; color: var(--text); letter-spacing: -0.025em;
     transition: border-color .15s;
   }
   .title-input:hover { border-bottom-color: var(--line); }
   .title-input:focus { outline: none; border-bottom-color: var(--ink); }
-  .title-input::placeholder { color: var(--subtle); font-weight: 500; font-size: 14.5px; }
+  .title-input::placeholder { color: var(--subtle); font-weight: 500; font-size: 14px; }
 
   /* 공통 버튼 & 입력 */
   .btn {
@@ -172,7 +219,7 @@
   .btn:active { transform: scale(.98); }
   .btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
   .btn.primary {
-    background: var(--ink); color: #fff; border-color: var(--ink);
+    background: var(--ink); color: var(--ink-text); border-color: var(--ink);
     font-size: 16px; font-weight: 700; padding: 14px 18px; width: 100%; min-height: 50px;
     border-radius: 15px; box-shadow: 0 8px 22px rgba(15, 23, 42, .16);
   }
@@ -186,10 +233,10 @@
   .btn.danger:hover { background: #ffe4e6; }
   .btn.ghost { background: var(--panel); color: var(--text); font-size: 13px; padding: 7px 11px; min-height: 36px; border-color: var(--line); }
   .btn.ghost:hover { background: var(--panel2); }
-  .btn.ghost.on { background: var(--ink); color: #fff; border-color: var(--ink); font-weight: 700; }
+  .btn.ghost.on { background: var(--ink); color: var(--ink-text); border-color: var(--ink); font-weight: 700; }
   .btn.chip { font-size: 12px; padding: 5px 11px; min-height: 30px; border-radius: 999px; background: var(--panel); border-color: var(--line); color: var(--text); }
   .btn.chip:hover { background: var(--panel2); }
-  .btn.chip.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .btn.chip.on { background: var(--ink); color: var(--ink-text); border-color: var(--ink); }
 
   .text-input, textarea, input[type=number] {
     width: 100%; background: var(--panel); border: 1.5px solid var(--line); color: var(--text);
@@ -218,7 +265,7 @@
     display: inline-flex; align-items: center; gap: 4px; transition: all .15s; min-height: 28px;
   }
   .mini-btn:hover { background: var(--panel2); color: var(--text); }
-  .mini-btn.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .mini-btn.on { background: var(--ink); color: var(--ink-text); border-color: var(--ink); }
 
   /* 저장된 반 빠른 선택 줄 (저장된 반이 있을 때만 자동 노출) */
   .quick-presets { display: none; align-items: center; gap: 5px; flex-wrap: wrap; }
@@ -599,14 +646,121 @@
   @keyframes blink { to { opacity: .35; } }
   #result.instant .winner, #result.instant .pd, #result.instant .ri { animation: none !important; opacity: 1 !important; transform: none !important; }
 
-  /* 모둠 편성 카드 */
-  .team-grid { display: none; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-bottom: 16px; text-align: left; }
-  .team-grid.show { display: grid; }
+  /* 모둠 편성 카드 (인터랙티브 맞교환·모둠장·모둠명 수정) */
+  #teamResultWrap { display: none; margin: 0 auto 16px; text-align: left; }
+  #teamResultWrap.show { display: block; }
+  .team-edit-bar, .role-edit-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .team-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; text-align: left; }
   #result .team-grid:has(.team-box:nth-child(4):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .team-box { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 11px 13px; }
-  .team-head { display: flex; align-items: center; justify-content: space-between; font-weight: 800; font-size: 13.5px; margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .team-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-weight: 800; font-size: 13.5px; margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .team-name-btn {
+    border: 0; background: none; padding: 2px 4px; margin: -2px -4px; border-radius: 7px;
+    display: inline-flex; align-items: center; gap: 6px; color: var(--text); font: inherit; font-weight: 800;
+    cursor: pointer; text-align: left; max-width: 100%; transition: background .14s;
+  }
+  .team-name-btn:hover { background: var(--panel2); }
+  .team-name-btn .tn-edit { font-size: 10.5px; opacity: .5; font-weight: 600; }
+  .team-name-input {
+    width: 128px; padding: 2px 7px; font-size: 13px; font-weight: 800; border-radius: 7px;
+    border: 1.5px solid var(--sky); background: var(--surface); color: var(--text);
+  }
   .team-members { display: flex; flex-wrap: wrap; gap: 5px; }
-  .team-member { font-size: 12.5px; font-weight: 600; background: var(--surface); border: 1px solid var(--line); padding: 4px 8px; border-radius: 8px; display: inline-flex; align-items: center; gap: 5px; color: var(--text); }
+  .team-member {
+    font-size: 12.5px; font-weight: 600; background: var(--surface); border: 1.5px solid var(--line);
+    padding: 4px 6px 4px 8px; border-radius: 9px; display: inline-flex; align-items: center; gap: 5px;
+    color: var(--text); cursor: pointer; transition: transform .1s, border-color .15s, background .15s, box-shadow .15s;
+  }
+  .team-member:hover { border-color: var(--sky); background: var(--panel2); }
+  .team-member.selected { border-color: #0284c7; background: #e0f2fe; box-shadow: 0 0 0 3px rgba(2, 132, 199, .24); }
+  .team-member.leader { border-color: #f59e0b; background: #fffbeb; font-weight: 800; }
+  html[data-ui-theme="dark"] .team-member.leader { background: rgba(245, 158, 11, .18); border-color: #fbbf24; }
+  .tm-crown {
+    border: 0; background: none; padding: 0 2px; font-size: 12px; line-height: 1; cursor: pointer;
+    opacity: .34; transition: opacity .14s, transform .14s;
+  }
+  .team-member:hover .tm-crown { opacity: .72; }
+  .team-member.leader .tm-crown { opacity: 1; transform: scale(1.1); }
+
+  /* 역할·미션 1:1 매칭 설정 & 결과 카드 */
+  .role-opts-box { padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+  .role-opts-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .role-presets { display: flex; flex-wrap: wrap; gap: 5px; }
+  #roleListInput { height: 76px; min-height: 62px; padding: 8px 11px; font-size: 13px; line-height: 1.48; border-radius: 11px; }
+  .role-opts-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 11.5px; color: var(--muted); }
+  .role-opts-foot label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; font-weight: 600; color: var(--text); }
+  .role-opts-foot input { width: 15px; height: 15px; accent-color: var(--ink); margin: 0; }
+  .team-rules-sub { border-top: 1px solid var(--line); padding: 9px 14px; background: var(--surface); }
+  .team-rules-sub summary {
+    cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between;
+    font-size: 12px; font-weight: 700; color: var(--muted);
+  }
+  .team-rules-sub summary::-webkit-details-marker { display: none; }
+  .team-rules-sub[open] summary { color: var(--text); margin-bottom: 8px; }
+
+  #roleResultWrap { display: none; margin: 0 auto 16px; text-align: left; }
+  #roleResultWrap.show { display: block; }
+  .role-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 9px; }
+  .role-card {
+    border: 1.5px solid var(--line); background: var(--panel); border-radius: 14px;
+    padding: 11px 12px; display: flex; flex-direction: column; gap: 5px;
+    cursor: pointer; text-align: left; color: var(--text);
+    transition: transform .12s, border-color .15s, background .15s, box-shadow .15s;
+  }
+  .role-card:hover { border-color: var(--sky); transform: translateY(-1px); }
+  .role-card.selected { border-color: #0284c7; background: #e0f2fe; box-shadow: 0 0 0 3px rgba(2, 132, 199, .24); }
+  .rc-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .rc-role { font-size: 12px; font-weight: 800; color: var(--sky); background: var(--sky-soft); padding: 2px 8px; border-radius: 999px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rc-rank { font-size: 11px; font-weight: 700; color: var(--subtle); font-variant-numeric: tabular-nums; flex: 0 0 auto; }
+  .rc-who { display: inline-flex; align-items: center; gap: 6px; font-size: 16px; font-weight: 800; color: var(--text); letter-spacing: -0.02em; }
+
+  /* 수업 상황 원클릭 프리셋 & 일시정지 단축키 안내 */
+  .preset-grid-4 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .preset-mode-btn {
+    border: 1px solid var(--line); background: var(--panel); color: var(--text);
+    border-radius: 11px; padding: 8px 10px; text-align: left; cursor: pointer;
+    display: flex; flex-direction: column; gap: 2px; transition: background .14s, border-color .14s;
+  }
+  .preset-mode-btn:hover { background: var(--panel2); border-color: var(--line-strong); }
+  .preset-mode-btn b { font-size: 12.5px; font-weight: 800; }
+  .preset-mode-btn small { font-size: 11px; color: var(--muted); font-weight: 500; }
+  .kbd-sheet {
+    margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line);
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 10px;
+    font-size: 11.5px; color: var(--muted);
+  }
+  .kbd-item { display: inline-flex; align-items: center; gap: 4px; }
+  .kbd-item kbd {
+    font-family: inherit; font-size: 10.5px; font-weight: 800; color: var(--text);
+    background: var(--panel2); border: 1px solid var(--line-strong); border-radius: 5px;
+    padding: 1px 6px; min-width: 20px; text-align: center;
+  }
+  .backup-row {
+    display: flex; align-items: center; gap: 6px; padding-top: 6px; border-top: 1px solid var(--line);
+  }
+  .backup-row .btn { flex: 1; min-height: 30px; padding: 4px 8px; font-size: 11.5px; }
+
+  /* 오늘의 공정성 통계 모달 */
+  .stats-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .stats-kpi {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+    padding: 10px 8px; text-align: center;
+  }
+  .stats-kpi strong { display: block; font-size: 20px; font-weight: 900; color: var(--text); font-variant-numeric: tabular-nums; }
+  .stats-kpi span { font-size: 11px; color: var(--muted); font-weight: 600; }
+  .stats-bars { display: flex; flex-direction: column; gap: 6px; max-height: 280px; overflow-y: auto; padding-right: 2px; }
+  .stat-row { display: flex; align-items: center; gap: 8px; font-size: 12.5px; }
+  .stat-name { width: 82px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 0 0 auto; }
+  .stat-track { flex: 1; height: 10px; border-radius: 999px; background: var(--panel2); overflow: hidden; }
+  .stat-bar { height: 100%; border-radius: 999px; background: var(--sky); min-width: 0; transition: width .25s ease; }
+  .stat-bar.hot { background: #f59e0b; }
+  .stat-cnt { width: 44px; text-align: right; font-weight: 800; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; flex: 0 0 auto; }
+  .stat-cnt.zero { color: var(--ok); }
+  .stats-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .stats-actions .btn { flex: 1 1 140px; min-height: 38px; font-size: 13px; }
 
   /* 포토 피니시 스냅샷 */
   .photo-finish {
@@ -638,11 +792,11 @@
   .filter-pills { display: flex; gap: 6px; }
 
   .rankwrap { max-height: 260px; overflow: auto; margin: 0 auto 14px; border-radius: 16px; background: var(--panel); border: 1px solid var(--line); padding: 7px; }
-  .rankgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 6px; }
-  .ri { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); text-align: left; font-size: 14px; animation: fadeUp .25s ease both; }
-  .ri .n { min-width: 40px; height: 24px; border-radius: 7px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 12px; background: var(--panel2); color: var(--muted); flex: 0 0 auto; font-variant-numeric: tabular-nums; }
-  .ri .nm { flex: 1; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .ri .tag { font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 6px; flex: 0 0 auto; }
+  .rankgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(238px, 1fr)); gap: 6px; }
+  .ri { display: flex; align-items: center; gap: 6px; padding: 8px 9px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); text-align: left; font-size: 14px; animation: fadeUp .25s ease both; }
+  .ri .n { min-width: 38px; height: 24px; border-radius: 7px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 12px; background: var(--panel2); color: var(--muted); flex: 0 0 auto; font-variant-numeric: tabular-nums; }
+  .ri .nm { flex: 1; min-width: 44px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ri .tag { font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 6px; flex: 0 1 auto; max-width: 86px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .ri .s { font-size: 12px; color: var(--muted); flex: 0 0 auto; font-variant-numeric: tabular-nums; }
   .ri.w { background: #fffbeb; border-color: #fde68a; }
   .ri.last-w { background: var(--danger-soft); border-color: #fecdd3; }
@@ -656,14 +810,25 @@
     border-radius: 14px; padding: 10px 12px; margin-bottom: 14px; font-size: 12.5px;
   }
   .history-box.show { display: block; }
-  .history-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-weight: 700; color: var(--muted); }
+  .history-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px; font-weight: 700; color: var(--muted); }
+  .history-head-btns { display: inline-flex; align-items: center; gap: 5px; }
   .history-list { display: flex; flex-direction: column; gap: 4px; max-height: 92px; overflow: auto; }
   .history-item { color: var(--text); }
   .history-item b { color: var(--sky); margin-right: 6px; font-variant-numeric: tabular-nums; }
 
-  .export { display: none; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 0 0 16px; }
+  .export { display: none; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 0 0 14px; }
   .export .lbl { width: 100%; font-size: 11.5px; color: var(--subtle); margin-bottom: 2px; font-weight: 700; }
   .export .btn { font-size: 12.5px; padding: 6px 11px; min-height: 34px; border-radius: 10px; background: var(--panel); }
+
+  /* 토너먼트 / 서바이벌 재경기 바 (기본 액션과 계층 분리) */
+  .survival-bar {
+    display: none; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px;
+    padding: 9px 12px; margin: 0 0 10px; border-radius: 14px;
+    background: var(--panel); border: 1px solid var(--line);
+  }
+  .survival-bar.show { display: flex; }
+  .survival-bar .sb-lbl { font-size: 11.5px; font-weight: 800; color: var(--muted); width: 100%; text-align: center; }
+  .survival-bar .btn { flex: 1 1 150px; min-height: 38px; font-size: 13px; border-radius: 11px; padding: 7px 12px; }
 
   .result-actions { display: none; flex-wrap: wrap; gap: 8px; justify-content: center; }
   .result-actions .btn { flex: 1 1 160px; min-height: 46px; font-size: 14.5px; border-radius: 14px; }
@@ -673,7 +838,7 @@
   .btn.survival-bot:hover { background: #ffe4e6; }
 
   /* 결과 발표 모드 (교실 TV/프로젝터 대형 카드) */
-  #result.present .card { width: min(960px, 100%); padding: 38px 32px; }
+  #result.present .card { width: min(980px, 100%); padding: 38px 32px; }
   #result.present h2 { font-size: clamp(36px, 5vw, 56px); }
   #result.present .result-sub { font-size: 18px; }
   #result.present .winner { font-size: clamp(32px, 5vw, 52px); padding: 20px 34px; border-radius: 22px; }
@@ -683,10 +848,19 @@
   #result.present .pd.p1 .who { font-size: 36px; }
   #result.present .team-grid { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
   #result.present .team-member { font-size: 16px; padding: 6px 10px; }
+  #result.present .role-grid { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+  #result.present .rc-who { font-size: 20px; }
+  #result.present .rc-role { font-size: 14px; }
+  #result.present #photoFinishBox,
   #result.present #resultTools,
   #result.present #rankWrap,
   #result.present #historyBox,
-  #result.present #exportBox { display: none !important; }
+  #result.present #exportBox,
+  #result.present #survivalBar,
+  #result.present #teamEditBar,
+  #result.present #roleEditBar,
+  #result.present .seat-map-bar,
+  #result.present .tn-edit { display: none !important; }
 
   /* ---------- 자리뽑기 편집 시트 & 교실 좌석표 ---------- */
   .seat-sheet-card { width: min(640px, 100%); }
@@ -818,7 +992,7 @@
 
   /* ---------- 반응형 (태블릿 & 모바일) ---------- */
   @media (max-width: 860px) {
-    .split-layout { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+    .split-layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
     .split-stage { min-height: 240px; padding: 14px 16px 14px; }
     .stage-brand h1 { font-size: 24px; }
     .stage-brand p.sub { font-size: 12.5px; margin-top: 3px; }
@@ -833,19 +1007,19 @@
     .stage-brand p.sub { display: none; }
     .split-panel { padding: 14px 14px 20px; }
     .panel-body { gap: 12px; }
-    .mode .btn { font-size: 13px; padding: 7px 2px; min-height: 34px; }
+    .mode .btn { font-size: 12px; padding: 7px 1px; min-height: 34px; }
     .sheet-backdrop { align-items: flex-end; padding: 0; }
     .sheet-card { border-radius: 22px 22px 0 0; max-height: 86dvh; }
     #hud { top: 8px; left: 8px; right: 8px; gap: 5px; }
     #hud .box { padding: 6px 10px; font-size: 12px; }
     #hudOrder { display: none; }
-    .hud-btn { min-width: 34px; height: 34px; padding: 0 7px; font-size: 12px; border-radius: 9px; }
+    .hud-btn { min-width: 32px; height: 34px; padding: 0 6px; font-size: 12px; border-radius: 9px; }
     .hud-btn .lbl-wide { display: none; }
     #povPill { top: 50px; font-size: 12px; }
     #live { top: 50px; right: 8px; max-height: calc(100% - 112px); }
     .vol-pop { top: 48px; right: 8px; }
     #ticker { bottom: 56px; font-size: 11.5px; padding: 5px 12px; }
-    #speedHud { bottom: 92px; }
+    #speedHud { bottom: 138px; }
     #cheerBtn { left: 10px; bottom: 92px; height: 36px; padding: 0 11px; font-size: 12px; }
     #cheerBtn .cheer-key { display: none; }
     .glass-pill button { padding: 4px 8px; font-size: 11.5px; }
@@ -856,18 +1030,29 @@
     .pd .who { font-size: 16px; }
     .pd.p1 .who { font-size: 20px; }
     .team-grid { grid-template-columns: repeat(auto-fit, minmax(148px, 1fr)); }
+    .role-grid { grid-template-columns: repeat(auto-fill, minmax(144px, 1fr)); }
     .rankgrid { grid-template-columns: 1fr; }
+  }
+
+  /* 교실 바로 인쇄 전용 영역 */
+  #printArea { display: none; }
+  @media print {
+    @page { margin: 8mm; }
+    html, body { background: #ffffff !important; color: #0f172a !important; height: auto !important; overflow: visible !important; }
+    #app { display: none !important; }
+    #printArea { display: block !important; width: 100%; text-align: center; }
+    #printArea img { max-width: 100%; max-height: 96vh; width: auto; height: auto; display: block; margin: 0 auto; object-fit: contain; }
   }
 
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   }
 </style>
-<meta name="description" content="참가자 이름을 넣고 달리기 경주로 당첨자·순서·꼴찌·모둠·자리를 뽑는 교실 추첨 도구">
+<meta name="description" content="참가자 이름을 넣고 달리기 경주로 당첨자·순서·꼴찌·모둠·자리·역할을 뽑는 교실 추첨 도구">
 <meta name="theme-color" content="#0f172a">
 <meta property="og:type" content="website">
 <meta property="og:title" content="달리기 뽑기">
-<meta property="og:description" content="참가자 이름을 넣고 달리기 경주로 당첨자·순서·꼴찌·모둠·자리를 뽑는 교실 추첨 도구">
+<meta property="og:description" content="참가자 이름을 넣고 달리기 경주로 당첨자·순서·꼴찌·모둠·자리·역할을 뽑는 교실 추첨 도구">
 <meta property="og:url" content="https://gmlduqzhd123-lab.github.io/RunRun/">
 <meta property="og:image" content="https://gmlduqzhd123-lab.github.io/RunRun/og-image.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -908,7 +1093,7 @@
         <div class="stage-bottom">
           <div class="stage-brand">
             <h1>달리기 뽑기</h1>
-            <p class="sub">참가자만 입력하면 공정한 달리기 경주로 당첨자·순서·꼴찌·모둠·자리를 정해요</p>
+            <p class="sub">참가자만 입력하면 공정한 달리기 경주로 당첨자·순서·꼴찌·모둠·자리·역할을 정해요</p>
           </div>
           <div class="stage-pills">
             <div class="glass-pill" role="radiogroup" aria-label="트랙 테마">
@@ -928,7 +1113,7 @@
         </div>
       </section>
 
-      <!-- 우측: 미니멀 화이트 컨트롤 패널 -->
+      <!-- 우측: 미니멀 컨트롤 패널 -->
       <main class="card split-panel">
         <div class="panel-body">
           <div class="panel-head">
@@ -938,8 +1123,16 @@
               <button type="button" class="btn" data-mode="last" aria-pressed="false">꼴찌</button>
               <button type="button" class="btn" data-mode="team" aria-pressed="false">모둠</button>
               <button type="button" class="btn" data-mode="seat" aria-pressed="false">자리</button>
+              <button type="button" class="btn" data-mode="role" aria-pressed="false">역할</button>
             </div>
+          </div>
+
+          <div class="title-row">
+            <input type="text" id="raceTitle" class="title-input" maxlength="40" placeholder="추첨 제목 입력 (선택 · 예: 3학년 2반 발표 순서)" aria-label="추첨 제목">
             <div class="head-icons">
+              <button type="button" class="icon-btn" id="darkModeBtn" title="칠판 다크 모드 전환" aria-label="칠판 다크 모드 전환" aria-pressed="false">
+                <svg class="ico" id="darkModeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+              </button>
               <button type="button" class="icon-btn" id="settingsBtn" title="경기 세부 설정" aria-label="경기 세부 설정" aria-expanded="false">
                 <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
               </button>
@@ -949,13 +1142,10 @@
             </div>
           </div>
 
-          <div class="title-row">
-            <input type="text" id="raceTitle" class="title-input" maxlength="40" placeholder="추첨 제목 입력 (선택 · 예: 3학년 2반 발표 순서)" aria-label="추첨 제목">
-          </div>
-
           <div class="session-strip" id="setupHistory">
             <span id="setupHistoryText"></span>
             <div class="strip-actions">
+              <button type="button" class="link-btn" id="openStatsSetupBtn" style="color:#0369a1;">📊 통계</button>
               <button type="button" class="link-btn" id="restoreRosterBtn" style="display:none; color:#0369a1;">원래 명단 복구</button>
               <button type="button" class="link-btn" id="clearHistoryBtn" style="color:#0369a1;">초기화</button>
             </div>
@@ -1002,6 +1192,11 @@
                   1~<input type="number" id="numCount" value="20" min="2" max="60" aria-label="자동 채우기 인원 수">번
                   <button type="button" class="btn ghost" id="genNumbers" style="min-height:28px; padding:2px 10px;">채우기</button>
                 </span>
+              </div>
+              <div class="backup-row">
+                <button type="button" class="btn ghost" id="exportBackupBtn" title="저장된 반 명단과 규칙을 JSON 파일로 백업">💾 명단 백업 (JSON)</button>
+                <button type="button" class="btn ghost" id="importBackupBtn" title="다른 기기에서 백업한 JSON 파일 불러오기">📂 백업 복원</button>
+                <input type="file" id="importBackupInput" accept=".json,application/json" hidden>
               </div>
             </div>
 
@@ -1055,16 +1250,31 @@
               <span class="summary-pill">전원 완주</span>
             </div>
 
-            <div id="teamOpts" class="summary-row" style="display:none;">
-              <div class="summary-meta">
-                <label for="teamCount">나눌 모둠 수</label>
-                <span class="summary-sub" id="teamHint">완주 순서대로 모둠을 나눠요</span>
+            <div id="teamOpts" style="display:none;">
+              <div class="summary-row">
+                <div class="summary-meta">
+                  <label for="teamCount">나눌 모둠 수</label>
+                  <span class="summary-sub" id="teamHint">완주 순서대로 모둠을 나눠요</span>
+                </div>
+                <div class="stepper-compact">
+                  <button type="button" class="step-btn" id="teamMinus" aria-label="모둠 수 줄이기">−</button>
+                  <input type="number" id="teamCount" value="4" min="2" max="20">
+                  <button type="button" class="step-btn" id="teamPlus" aria-label="모둠 수 늘리기">+</button>
+                </div>
               </div>
-              <div class="stepper-compact">
-                <button type="button" class="step-btn" id="teamMinus" aria-label="모둠 수 줄이기">−</button>
-                <input type="number" id="teamCount" value="4" min="2" max="20">
-                <button type="button" class="step-btn" id="teamPlus" aria-label="모둠 수 늘리기">+</button>
-              </div>
+              <details class="team-rules-sub" id="teamRulesDetails">
+                <summary>
+                  <span>🔒 교사용 모둠 기피 규칙 (다른 모둠으로 분산)</span>
+                  <span id="teamAvoidCnt" style="color:var(--sky);">0쌍</span>
+                </summary>
+                <div class="avoid-row" style="margin-bottom:6px;">
+                  <select id="teamAvoidA" class="seat-select" aria-label="모둠 분리 학생 1"></select>
+                  <span style="font-size:12px;color:var(--muted);font-weight:700;">↔</span>
+                  <select id="teamAvoidB" class="seat-select" aria-label="모둠 분리 학생 2"></select>
+                  <button type="button" class="btn ghost" id="teamAvoidAddBtn" style="min-height:32px;padding:4px 10px;font-size:12px;">+ 추가</button>
+                </div>
+                <div class="avoid-chips" id="teamAvoidChips"></div>
+              </details>
             </div>
 
             <div id="seatOpts" class="summary-row" style="display:none;">
@@ -1073,6 +1283,27 @@
                 <span class="summary-sub" id="seatHint">짝꿍 분단형 · 3분단(6열) × 5줄 · 30석</span>
               </div>
               <button type="button" class="btn ghost" id="seatEditBtn" style="min-height:34px; padding:5px 12px; font-weight:700;">배치 편집 ›</button>
+            </div>
+
+            <div id="roleOpts" class="role-opts-box" style="display:none;">
+              <div class="role-opts-head">
+                <span class="summary-label">배정할 역할 · 미션</span>
+                <span class="summary-pill" id="roleCountPill">0개 역할</span>
+              </div>
+              <div class="role-presets">
+                <button type="button" class="btn chip role-tpl" data-tpl="clean">🧹 청소 구역</button>
+                <button type="button" class="btn chip role-tpl" data-tpl="group4">👥 모둠 4역할</button>
+                <button type="button" class="btn chip role-tpl" data-tpl="topic">🎤 발표 주제</button>
+                <button type="button" class="btn chip role-tpl" data-tpl="class1">🏫 1인 1역</button>
+              </div>
+              <textarea id="roleListInput" placeholder="한 줄에 하나씩 역할·구역·주제를 입력해요&#10;예) 칠판 닦기&#10;바닥 쓸기&#10;분리수거"></textarea>
+              <div class="role-opts-foot">
+                <span id="roleMatchHint">완주 순서대로 1:1 배정돼요</span>
+                <label title="역할보다 학생이 많을 때 역할을 처음부터 반복 배정해요">
+                  <input type="checkbox" id="roleWrapToggle">
+                  <span>인원 초과 시 역할 반복</span>
+                </label>
+              </div>
             </div>
 
             <button type="button" class="settings-summary" id="settingsSummaryBtn">
@@ -1085,7 +1316,7 @@
         </div>
 
         <div class="panel-footer">
-          <button type="button" class="btn primary" id="startBtn">
+          <button type="button" class="btn primary" id="startBtn" title="경주 시작 (Ctrl+Enter)">
             <svg class="ico" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg>
             <span>경주 시작</span>
           </button>
@@ -1106,11 +1337,20 @@
         <div class="sheet-head">
           <div>
             <h2 id="settingsTitle">경기 세부 설정</h2>
-            <p>경기 속도와 아이템, 모둠 배정, 음성 중계를 조절해요</p>
+            <p>수업 상황 프리셋이나 경기 속도·아이템·음성 중계를 조절해요</p>
           </div>
           <button type="button" class="icon-btn" id="settingsCloseBtn" aria-label="세부 설정 닫기">✕</button>
         </div>
         <div class="sheet-body">
+          <div class="opt-group">
+            <span class="field-label">수업 상황 원클릭 프리셋</span>
+            <div class="preset-grid-4">
+              <button type="button" class="preset-mode-btn" data-preset="fast"><b>⚡ 초스피드</b><small>짧게 · 아이템 적게 · 빠른 결과</small></button>
+              <button type="button" class="preset-mode-btn" data-preset="party"><b>🎉 교실 파티</b><small>파티 많이 · 안개 결승선 ON</small></button>
+              <button type="button" class="preset-mode-btn" data-preset="quiet"><b>🤫 조용한 자습</b><small>짧게 · 음소거 · 흔들림 끄기</small></button>
+              <button type="button" class="preset-mode-btn" data-preset="classic"><b>⚖️ 공정 클래식</b><small>보통 · 기본 7종 장애물</small></button>
+            </div>
+          </div>
           <div class="opt-group">
             <span class="field-label">경기 길이</span>
             <div class="seg" role="radiogroup" aria-label="경기 길이">
@@ -1136,7 +1376,7 @@
             </div>
             <div class="legend" id="itemLegend"></div>
           </div>
-          <div class="opt-group">
+          <div class="opt-group" id="teamAssignGroup">
             <span class="field-label">모둠 배정 방식</span>
             <div class="seg-2" role="radiogroup" aria-label="모둠 배정 방식">
               <button type="button" class="btn ghost assign-btn on" data-assign="snake" aria-pressed="true">스네이크 (균등)</button>
@@ -1294,6 +1534,9 @@
           <svg class="ico ico-sm" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 4 15 12 5 20 5 4"/><rect x="17" y="5" width="2.5" height="14" rx="1"/></svg>
           <span class="lbl-wide">바로 결과</span>
         </button>
+        <button type="button" class="hud-btn" id="camBtn" data-cam="all" title="카메라 시점 전환 (V · 전체/선두/랜덤)" aria-label="카메라 시점 전환">
+          <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+        </button>
         <button type="button" class="hud-btn" id="speedBtn" title="진행 배속 전환 (1×/2×/3×)" aria-label="진행 배속">1×</button>
         <button type="button" class="hud-btn" id="pauseBtn" title="일시정지 (P)" aria-label="일시정지">
           <svg class="ico ico-sm" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
@@ -1376,6 +1619,14 @@
           <button type="button" class="btn ghost" id="fsPauseBtn">전체화면 전환</button>
           <button type="button" class="btn danger" id="confirmExitBtn">설정 화면으로 나가기</button>
         </div>
+        <div class="kbd-sheet" aria-label="단축키 안내">
+          <span class="kbd-item"><kbd>Space</kbd> 3배속</span>
+          <span class="kbd-item"><kbd>C</kbd> 응원</span>
+          <span class="kbd-item"><kbd>V</kbd> 카메라</span>
+          <span class="kbd-item"><kbd>P</kbd> 정지</span>
+          <span class="kbd-item"><kbd>M</kbd> 음소거</span>
+          <span class="kbd-item"><kbd>F</kbd> 전체화면</span>
+        </div>
       </div>
     </div>
     <div id="countdown"></div>
@@ -1393,7 +1644,22 @@
       <button type="button" class="btn ghost" id="skipRevealBtn">결과 바로 보기</button>
       <div class="podium" id="podium"></div>
       <div class="winners" id="winnersBox"></div>
-      <div class="team-grid" id="teamGrid"></div>
+      <div id="teamResultWrap">
+        <div class="team-edit-bar" id="teamEditBar">
+          <span class="seat-map-hint" id="teamEditHint">두 학생을 차례로 누르면 모둠 맞교환 · 👑 눌러 모둠장 지정</span>
+          <div class="seat-map-btns">
+            <button type="button" class="btn chip" id="teamRandomLeaderBtn">👑 모둠장 랜덤 지정</button>
+            <button type="button" class="btn chip" id="teamResetNamesBtn" style="display:none;">이름 초기화</button>
+          </div>
+        </div>
+        <div class="team-grid" id="teamGrid"></div>
+      </div>
+      <div id="roleResultWrap">
+        <div class="role-edit-bar" id="roleEditBar">
+          <span class="seat-map-hint" id="roleEditHint">두 카드를 차례로 누르면 담당 학생을 맞바꿀 수 있어요</span>
+        </div>
+        <div class="role-grid" id="roleResultGrid"></div>
+      </div>
       <div id="seatResultWrap">
         <div class="seat-draft-bar" id="seatDraftBar">
           <div class="seat-draft-top">
@@ -1442,13 +1708,18 @@
       <div class="history-box" id="historyBox">
         <div class="history-head">
           <span>오늘 추첨 기록</span>
-          <button type="button" class="btn chip" id="clearHistoryResultBtn">초기화</button>
+          <div class="history-head-btns">
+            <button type="button" class="btn chip" id="openStatsResultBtn">📊 통계</button>
+            <button type="button" class="btn chip" id="clearHistoryResultBtn">초기화</button>
+          </div>
         </div>
         <div class="history-list" id="historyList"></div>
       </div>
       <div class="export" id="exportBox">
-        <div class="lbl">결과 저장 · 공유</div>
+        <div class="lbl">결과 저장 · 공유 · 인쇄</div>
         <button type="button" class="btn" data-ex="copy">텍스트 복사</button>
+        <button type="button" class="btn" data-ex="copyimg" id="copyImgBtn">📋 이미지 복사</button>
+        <button type="button" class="btn" data-ex="print" id="printBtn">🖨️ 인쇄</button>
         <button type="button" class="btn" data-ex="md">Markdown</button>
         <button type="button" class="btn" data-ex="xlsx">엑셀 (XLSX)</button>
         <button type="button" class="btn" data-ex="hwpx">한글 (HWPX)</button>
@@ -1456,17 +1727,48 @@
         <button type="button" class="btn" data-ex="png">이미지 (PNG)</button>
         <button type="button" class="btn" id="shareBtn" style="display:none;">공유</button>
       </div>
+      <div class="survival-bar" id="survivalBar">
+        <span class="sb-lbl">🔥 이어서 서바이벌 토너먼트</span>
+        <button type="button" class="btn survival-top" id="survivalTopBtn">⚔️ 상위 절반 결승전</button>
+        <button type="button" class="btn survival-bot" id="survivalBotBtn">💀 하위 절반 재경기</button>
+      </div>
       <div class="result-actions" id="resultBtns">
-        <button type="button" class="btn survival-top" id="survivalTopBtn" style="display:none;">⚔️ 상위 절반 결승전</button>
-        <button type="button" class="btn survival-bot" id="survivalBotBtn" style="display:none;">💀 하위 절반 재경기</button>
         <button type="button" class="btn secondary" id="rerunRemainingBtn" style="display:none;">당첨자 제외하고 다시</button>
         <button type="button" class="btn primary" id="againBtn">같은 참가자로 다시</button>
         <button type="button" class="btn ghost" id="backBtn">설정으로</button>
       </div>
     </div>
   </div>
+
+  <!-- 오늘의 공정성·누적 추첨 통계 시트 (설정·결과 양쪽에서 열림) -->
+  <div class="sheet-backdrop" id="statsSheet" role="dialog" aria-modal="true" aria-labelledby="statsSheetTitle">
+    <div class="sheet-card">
+      <div class="sheet-head">
+        <div>
+          <h2 id="statsSheetTitle">📊 오늘의 추첨 공정성 통계</h2>
+          <p>오늘 누가 몇 번 뽑혔는지 확인하고 아직 안 뽑힌 학생만 불러올 수 있어요</p>
+        </div>
+        <button type="button" class="icon-btn" id="statsCloseBtn" aria-label="통계 닫기">✕</button>
+      </div>
+      <div class="sheet-body">
+        <div class="stats-kpis" id="statsKpis"></div>
+        <div class="opt-group">
+          <span class="field-label">학생별 오늘 당첨 횟수</span>
+          <div class="stats-bars" id="statsBars"></div>
+        </div>
+        <div class="stats-actions">
+          <button type="button" class="btn secondary" id="loadUnpickedBtn">🎯 미당첨자만 불러오기</button>
+          <button type="button" class="btn ghost" id="exportHistoryCsvBtn">📥 오늘 기록 CSV 저장</button>
+        </div>
+      </div>
+      <div class="sheet-foot">
+        <button type="button" class="btn primary" id="statsDoneBtn" style="min-height:44px; font-size:15px;">닫기</button>
+      </div>
+    </div>
+  </div>
   <div id="toast" role="status" aria-live="polite"></div>
 </div>
+<div id="printArea" aria-hidden="true"><img id="printSheetImg" alt=""></div>
 
 <!-- 한글(HWPX) 저장용 빈 문서 틀 -->
 <script type="text/plain" id="hwpx-version"><?xml version="1.0" encoding="UTF-8" standalone="yes" ?><hv:HCFVersion xmlns:hv="http://www.hancom.co.kr/hwpml/2011/version" tagetApplication="WORDPROCESSOR" major="5" minor="1" micro="1" buildNumber="0" os="1" xmlVersion="1.5" application="Hancom Office Hangul" appVersion="13, 0, 0, 1408 WIN32LEWindows_10"/></script>
@@ -3016,6 +3318,10 @@
   };
   const namesEl = $('#names'), titleEl = $('#raceTitle');
   let raceLength = 'normal', itemAmount = 'normal', mode = 'pick', teamAssign = 'snake';
+  let uiTheme = 'light'; // 'light' | 'dark' (교실 빔프로젝터 다크 모드)
+  let teamAvoids = []; // [[nameA, nameB], ...] 교사용 모둠 기피 규칙
+  let roleText = '';
+  let roleWrap = false;
   let presets = [];
   let sessionHistory = []; // { round, mode, label, summary, pickedNames }
   let originalRoster = null;
@@ -3029,6 +3335,26 @@
   let seatConfig = defaultSeatConfig();
   let seatPrevHistory = null; // { savedAt, seatByName, buddies }
 
+  const SVG_MOON = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+  const SVG_SUN = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>';
+  function setUiTheme(theme, persist = true) {
+    uiTheme = theme === 'dark' ? 'dark' : 'light';
+    if (uiTheme === 'dark') document.documentElement.setAttribute('data-ui-theme', 'dark');
+    else document.documentElement.removeAttribute('data-ui-theme');
+    const btn = $('#darkModeBtn');
+    if (btn) {
+      btn.classList.toggle('active', uiTheme === 'dark');
+      btn.setAttribute('aria-pressed', String(uiTheme === 'dark'));
+      btn.title = uiTheme === 'dark' ? '밝은 모드로 전환' : '칠판 다크 모드 전환';
+      btn.innerHTML = uiTheme === 'dark' ? SVG_SUN : SVG_MOON;
+    }
+    if (persist) savePrefs();
+  }
+  $('#darkModeBtn').onclick = () => {
+    setUiTheme(uiTheme === 'dark' ? 'light' : 'dark');
+    toast(uiTheme === 'dark' ? '🌙 칠판 다크 모드로 전환했어요' : '☀️ 밝은 모드로 전환했어요');
+  };
+
   function loadJson(key, fallback) {
     try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
     catch (e) { return fallback; }
@@ -3041,9 +3367,13 @@
       title: titleEl.value,
       names: namesEl.value,
       mode,
+      uiTheme,
       winnerCount: +$('#winnerCount').value || 1,
       teamCount: +$('#teamCount').value || 4,
       teamAssign,
+      teamAvoids,
+      roleText,
+      roleWrap,
       seatConfig,
       fastFinish: $('#fastFinish').checked,
       autoExcludePicked: $('#autoExcludePicked').checked,
@@ -3680,6 +4010,8 @@
     $('#todayPickedBadge').textContent = pickedToday ? `(오늘 ${pickedToday}명)` : '';
     showSetupError('');
     updateTeamHint();
+    renderTeamAvoidControls();
+    updateRoleUI();
     updateSeatSummary();
     if ($('#seatSheet').classList.contains('show')) renderSeatEditor();
     updateSettingsSummary();
@@ -3687,7 +4019,7 @@
     savePrefs();
   }
   function setModeUI(m) {
-    mode = ['pick', 'order', 'last', 'team', 'seat'].includes(m) ? m : 'pick';
+    mode = ['pick', 'order', 'last', 'team', 'seat', 'role'].includes(m) ? m : 'pick';
     $$('.mode .btn').forEach(b => {
       const on = b.dataset.mode === mode;
       b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
@@ -3697,6 +4029,7 @@
     $('#orderOpts').style.display = mode === 'order' ? '' : 'none';
     $('#teamOpts').style.display = mode === 'team' ? '' : 'none';
     $('#seatOpts').style.display = mode === 'seat' ? '' : 'none';
+    $('#roleOpts').style.display = mode === 'role' ? '' : 'none';
     if (isCount) {
       $('#countLabel').textContent = mode === 'last' ? '뽑을 꼴찌 인원' : '뽑을 인원';
       $('#countHint').textContent = mode === 'last'
@@ -3704,8 +4037,11 @@
         : '먼저 결승선에 도착한 순서대로 뽑혀요';
     }
     $('#fastFinishWrap').style.display = mode === 'pick' ? 'flex' : 'none';
+    $('#teamAssignGroup').style.display = mode === 'team' ? '' : 'none';
     renderPredictChips();
     updateTeamHint();
+    renderTeamAvoidControls();
+    updateRoleUI();
     updateSeatSummary();
     updateSettingsSummary();
     savePrefs();
@@ -3781,7 +4117,30 @@
     savePrefs();
   }
 
-  // URL 해시(#r=...)로 학급 명단·설정 공유
+  // 수업 상황 원클릭 프리셋
+  const CLASSROOM_PRESETS = {
+    fast:    { name: '⚡ 초스피드',    len: 'short',  amt: 'few',    style: 'party',   fast: true,  fog: false },
+    party:   { name: '🎉 교실 파티',   len: 'normal', amt: 'many',   style: 'party',   fast: false, fog: true,  calm: false },
+    quiet:   { name: '🤫 조용한 자습', len: 'short',  amt: 'few',    style: 'classic', fast: false, fog: false, calm: true, mute: true, tts: false },
+    classic: { name: '⚖️ 공정 클래식', len: 'normal', amt: 'normal', style: 'classic', fast: false, fog: false },
+  };
+  $$('.preset-mode-btn').forEach(btn => btn.onclick = () => {
+    const p = CLASSROOM_PRESETS[btn.dataset.preset];
+    if (!p) return;
+    updateLengthUI(p.len);
+    updateItemAmountUI(p.amt);
+    updateItemStyleUI(p.style);
+    if (typeof p.fast === 'boolean') $('#fastFinish').checked = p.fast;
+    if (typeof p.fog === 'boolean') setFogFinish(p.fog);
+    if (typeof p.calm === 'boolean') setCalmMotion(p.calm);
+    if (typeof p.mute === 'boolean') setMuted(p.mute);
+    if (typeof p.tts === 'boolean') setTtsEnabled(p.tts);
+    updateSettingsSummary();
+    savePrefs();
+    toast(`${p.name} 프리셋을 적용했어요`);
+  });
+
+  // URL 해시(#r=...)로 학급 명단·설정 공유 (세부 설정·자리·역할·모둠 규칙 포함)
   function encodeShareState() {
     const payload = {
       t: titleEl.value.trim(),
@@ -3793,6 +4152,22 @@
       th: trackTheme,
       sk: runnerSkin,
     };
+    if (raceLength !== 'normal') payload.rl = raceLength;
+    if (itemAmount !== 'normal') payload.ia = itemAmount;
+    if (itemStyle !== 'party') payload.is = itemStyle;
+    if (fogFinish) payload.ff = 1;
+    if (mode === 'seat') {
+      payload.sc = {
+        preset: seatConfig.preset, rows: seatConfig.rows, cols: seatConfig.cols,
+        assignMode: seatConfig.assignMode, fillRule: seatConfig.fillRule,
+        disabled: seatConfig.disabled, pins: seatConfig.pins, avoids: seatConfig.avoids,
+      };
+    }
+    if (mode === 'role') {
+      payload.ro = parseRoles().join('\n');
+      if (roleWrap) payload.rw = 1;
+    }
+    if (mode === 'team' && teamAvoids.length) payload.tav = teamAvoids;
     const bytes = new TextEncoder().encode(JSON.stringify(payload));
     let bin = '';
     bytes.forEach(b => { bin += String.fromCharCode(b); });
@@ -3886,6 +4261,229 @@
     else if (e.key === 'Escape') $('#presetForm').classList.remove('show');
   });
 
+  // 명단 프리셋·규칙 JSON 백업/복원
+  $('#exportBackupBtn').onclick = () => {
+    const payload = {
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      presets,
+      teamAvoids,
+      roleText,
+      roleWrap,
+    };
+    const d = new Date();
+    const stamp = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+    download(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' }), `달리기뽑기_명단백업_${stamp}.json`);
+  };
+  $('#importBackupBtn').onclick = () => $('#importBackupInput').click();
+  $('#importBackupInput').addEventListener('change', e => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const data = JSON.parse(String(reader.result || '{}'));
+        let added = 0;
+        if (Array.isArray(data.presets)) {
+          data.presets.forEach(p => {
+            if (!p || typeof p.name !== 'string' || typeof p.names !== 'string') return;
+            const nm = p.name.trim().slice(0, 16);
+            if (!nm || !parseNames(p.names).length) return;
+            const entry = { name: nm, names: p.names, title: typeof p.title === 'string' ? p.title : '' };
+            const idx = presets.findIndex(x => x.name === nm);
+            if (idx >= 0) presets[idx] = entry; else presets.push(entry);
+            added++;
+          });
+          presets = presets.slice(0, 12);
+          saveJson(PRESET_KEY, presets);
+          renderPresets();
+        }
+        if (Array.isArray(data.teamAvoids)) {
+          teamAvoids = data.teamAvoids.filter(p => Array.isArray(p) && p.length === 2 && typeof p[0] === 'string' && typeof p[1] === 'string' && p[0] !== p[1]).slice(0, 30);
+        }
+        if (typeof data.roleText === 'string') {
+          roleText = data.roleText;
+          $('#roleListInput').value = roleText;
+        }
+        if (typeof data.roleWrap === 'boolean') {
+          roleWrap = data.roleWrap;
+          $('#roleWrapToggle').checked = roleWrap;
+        }
+        updateCount();
+        toast(added ? `📂 명단 ${added}개와 설정을 복원했어요` : '📂 백업 설정을 복원했어요');
+      } catch (err) {
+        toast('올바른 백업 JSON 파일이 아니에요');
+      }
+    };
+    reader.readAsText(file, 'utf-8');
+    e.target.value = '';
+  });
+
+  // 교사용 모둠 기피 규칙 설정 UI
+  function renderTeamAvoidControls() {
+    const selA = $('#teamAvoidA'), selB = $('#teamAvoidB'), chips = $('#teamAvoidChips'), cntEl = $('#teamAvoidCnt');
+    if (!selA || !selB || !chips) return;
+    const unique = []; const seen = new Set();
+    parseNames().forEach(n => { if (!seen.has(n)) { seen.add(n); unique.push(n); } });
+    const prevA = selA.value, prevB = selB.value;
+    const opts = unique.length
+      ? unique.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('')
+      : '<option value="">참가자 없음</option>';
+    selA.innerHTML = opts;
+    selB.innerHTML = opts;
+    if (unique.includes(prevA)) selA.value = prevA;
+    if (unique.includes(prevB)) selB.value = prevB;
+    else if (unique.length >= 2) selB.value = unique[1];
+
+    if (cntEl) cntEl.textContent = `${teamAvoids.length}쌍`;
+    chips.innerHTML = '';
+    teamAvoids.forEach(([a, b], idx) => {
+      const sp = document.createElement('span');
+      sp.className = 'avoid-chip';
+      sp.innerHTML = `<span>${escapeHtml(a)} ↔ ${escapeHtml(b)}</span>`;
+      const del = document.createElement('button');
+      del.type = 'button'; del.textContent = '×'; del.setAttribute('aria-label', `${a}, ${b} 모둠 분리 삭제`);
+      del.onclick = () => {
+        teamAvoids.splice(idx, 1);
+        renderTeamAvoidControls();
+        savePrefs();
+      };
+      sp.appendChild(del);
+      chips.appendChild(sp);
+    });
+  }
+  $('#teamAvoidAddBtn').onclick = () => {
+    const a = $('#teamAvoidA').value, b = $('#teamAvoidB').value;
+    if (!a || !b || a === b) { toast('서로 다른 두 학생을 선택해 주세요'); return; }
+    const dup = teamAvoids.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
+    if (dup) { toast('이미 등록된 모둠 분리 규칙이에요'); return; }
+    if (teamAvoids.length >= 30) { toast('규칙은 최대 30쌍까지 등록할 수 있어요'); return; }
+    teamAvoids.push([a, b]);
+    renderTeamAvoidControls();
+    savePrefs();
+    toast(`${a} ↔ ${b} 다른 모둠 분산 규칙을 추가했어요`);
+  };
+
+  // 역할·미션 1:1 매칭 설정 UI & 교실 템플릿
+  const ROLE_TEMPLATES = {
+    clean:  ['칠판 닦기', '앞바닥 쓸기', '뒷바닥 쓸기', '복도 쓸기', '창틀 닦기', '분리수거', '책상 줄맞추기', '교탁 정리', '우유·급식 정리', '사물함 정리'],
+    group4: ['이끔이 (진행)', '기록이 (정리)', '발표이 (발표)', '지킴이 (시간·배려)'],
+    class1: ['칠판 지우개', '우유 당번', '에너지 지킴이', '도서 관리', '창문 환기', '줄맞추기', '알림장 도우미', '화분 물주기', '분리수거', '복도 안전', '컴퓨터 도우미', '체육 기구'],
+  };
+  function parseRoles(raw = ($('#roleListInput') ? $('#roleListInput').value : roleText)) {
+    return String(raw || '')
+      .split(/[\r\n,;]+/)
+      .map(s => s.trim())
+      .filter(Boolean);
+  }
+  function updateRoleUI() {
+    const input = $('#roleListInput');
+    if (!input) return;
+    roleText = input.value;
+    roleWrap = !!$('#roleWrapToggle')?.checked;
+    const roles = parseRoles(roleText);
+    const activeN = getActiveNames().length;
+    $('#roleCountPill').textContent = `${roles.length}개 역할`;
+    const hint = $('#roleMatchHint');
+    if (hint) {
+      if (!roles.length) hint.textContent = '역할·청소 구역·발표 주제를 1개 이상 입력해요';
+      else if (activeN > roles.length && !roleWrap) hint.textContent = `상위 ${roles.length}명에게 1:1 배정 (${activeN - roles.length}명 미배정)`;
+      else if (activeN > roles.length && roleWrap) hint.textContent = `전원 ${activeN}명에게 ${roles.length}개 역할을 순환 배정해요`;
+      else hint.textContent = `완주 순서대로 ${Math.min(activeN || roles.length, roles.length)}개 역할 1:1 배정`;
+    }
+  }
+  $$('.role-tpl').forEach(btn => btn.onclick = () => {
+    const k = btn.dataset.tpl;
+    let list;
+    if (k === 'topic') {
+      const n = clamp(getActiveNames().length || 8, 2, 30);
+      list = Array.from({ length: n }, (_, i) => `발표 주제 ${i + 1}`);
+    } else {
+      list = ROLE_TEMPLATES[k] || [];
+    }
+    $('#roleListInput').value = list.join('\n');
+    updateRoleUI();
+    savePrefs();
+    toast(`${btn.textContent.trim()} 템플릿(${list.length}개)을 채웠어요`);
+  });
+  $('#roleListInput').addEventListener('input', () => { updateRoleUI(); savePrefs(); });
+  $('#roleWrapToggle').addEventListener('change', () => { updateRoleUI(); savePrefs(); });
+
+  // 오늘의 공정성·누적 추첨 통계 시트
+  function buildTodayStats() {
+    const counts = new Map();
+    const orderNames = [];
+    const seen = new Set();
+    const roster = (originalRoster && originalRoster.length ? originalRoster : parseNames());
+    roster.forEach(nm => { if (!seen.has(nm)) { seen.add(nm); orderNames.push(nm); counts.set(nm, 0); } });
+    sessionHistory.forEach(h => {
+      if (Array.isArray(h.pickedNames)) {
+        h.pickedNames.forEach(nm => {
+          if (!seen.has(nm)) { seen.add(nm); orderNames.push(nm); counts.set(nm, 0); }
+          counts.set(nm, (counts.get(nm) || 0) + 1);
+        });
+      }
+    });
+    const rows = orderNames.map(name => ({ name, count: counts.get(name) || 0 }));
+    rows.sort((a, b) => (b.count - a.count) || orderNames.indexOf(a.name) - orderNames.indexOf(b.name));
+    const maxCnt = Math.max(1, ...rows.map(r => r.count));
+    const pickedPeople = rows.filter(r => r.count > 0).length;
+    const unpicked = orderNames.filter(nm => (counts.get(nm) || 0) === 0 && !absentSet.has(nm));
+    return { rows, maxCnt, pickedPeople, unpicked };
+  }
+  function renderStatsSheet() {
+    const { rows, maxCnt, pickedPeople, unpicked } = buildTodayStats();
+    $('#statsKpis').innerHTML = `
+      <div class="stats-kpi"><strong>${sessionHistory.length}회</strong><span>오늘 총 추첨</span></div>
+      <div class="stats-kpi"><strong>${pickedPeople}명</strong><span>당첨 경험</span></div>
+      <div class="stats-kpi"><strong style="color:var(--ok);">${unpicked.length}명</strong><span>아직 미당첨</span></div>
+    `;
+    const bars = $('#statsBars');
+    if (!rows.length) {
+      bars.innerHTML = '<div style="padding:14px;text-align:center;color:var(--muted);font-size:12.5px;">명단과 오늘 추첨 기록이 쌓이면 여기에 표시돼요.</div>';
+    } else {
+      bars.innerHTML = rows.map(r => {
+        const pct = r.count ? Math.max(10, Math.round((r.count / maxCnt) * 100)) : 0;
+        return `<div class="stat-row"><span class="stat-name" title="${escapeHtml(r.name)}">${escapeHtml(r.name)}</span><div class="stat-track"><div class="stat-bar${r.count >= 2 ? ' hot' : ''}" style="width:${pct}%"></div></div><span class="stat-cnt${r.count === 0 ? ' zero' : ''}">${r.count === 0 ? '미당첨' : r.count + '회'}</span></div>`;
+      }).join('');
+    }
+    const loadBtn = $('#loadUnpickedBtn');
+    loadBtn.disabled = unpicked.length < 2;
+    loadBtn.textContent = unpicked.length >= 2 ? `🎯 미당첨자 ${unpicked.length}명만 불러오기` : `🎯 미당첨자 ${unpicked.length}명 (2명 미만)`;
+    $('#exportHistoryCsvBtn').disabled = sessionHistory.length === 0;
+  }
+  function setStatsOpen(open) {
+    const on = !!open;
+    if (on) renderStatsSheet();
+    $('#statsSheet').classList.toggle('show', on);
+  }
+  $('#openStatsSetupBtn').onclick = () => setStatsOpen(true);
+  $('#openStatsResultBtn').onclick = () => setStatsOpen(true);
+  $('#statsCloseBtn').onclick = () => setStatsOpen(false);
+  $('#statsDoneBtn').onclick = () => setStatsOpen(false);
+  $('#statsSheet').addEventListener('click', e => { if (e.target === $('#statsSheet')) setStatsOpen(false); });
+  $('#loadUnpickedBtn').onclick = () => {
+    const { unpicked } = buildTodayStats();
+    if (unpicked.length < 2) { toast('불러올 미당첨자가 2명 미만이에요'); return; }
+    if (!originalRoster) originalRoster = parseNames();
+    namesEl.value = unpicked.join('\n');
+    setStatsOpen(false);
+    if ($('#result').style.display === 'flex') exitToSetup();
+    else updateCount();
+    toast(`🎯 아직 안 뽑힌 ${unpicked.length}명만 명단에 불러왔어요`);
+  };
+  $('#exportHistoryCsvBtn').onclick = () => {
+    if (!sessionHistory.length) { toast('오늘 추첨 기록이 아직 없어요'); return; }
+    const escCsv = s => `"${String(s ?? '').replace(/"/g, '""')}"`;
+    const lines = ['회차,모드,제목,요약,당첨자'];
+    sessionHistory.forEach(h => {
+      lines.push([h.round, h.mode || '', h.label || '', h.summary || '', (h.pickedNames || []).join(' / ')].map(escCsv).join(','));
+    });
+    const d = new Date();
+    const stamp = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+    download(new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' }), `달리기뽑기_오늘기록_${stamp}.csv`);
+  };
+
   function updateSessionUI() {
     const strip = $('#setupHistory');
     const histBox = $('#historyBox');
@@ -3898,6 +4496,7 @@
         ? `오늘 추첨 ${sessionHistory.length}회 진행됨` + (originalRoster && currentN < origN ? ` · 남은 인원 ${currentN}/${origN}명` : '')
         : `남은 인원 ${currentN}/${origN}명`;
       $('#restoreRosterBtn').style.display = (originalRoster && currentN < origN) ? '' : 'none';
+      $('#openStatsSetupBtn').style.display = hasHist ? '' : 'none';
     }
     histBox.classList.toggle('show', hasHist);
     if (hasHist) {
@@ -3917,6 +4516,7 @@
     sessionHistory = [];
     saveHistory();
     updateCount();
+    if ($('#statsSheet').classList.contains('show')) renderStatsSheet();
     toast('오늘 추첨 기록을 초기화했어요');
   }
   $('#clearHistoryBtn').onclick = clearHistory;
@@ -4015,6 +4615,13 @@
       const cap = getActiveSeats(seatConfig).length;
       if (cap < names.length) {
         showSetupError(`사용 가능한 좌석(${cap}석)이 참가자(${names.length}명)보다 적어요. "배치 편집"에서 줄·열을 늘려 주세요.`);
+        return;
+      }
+    }
+    if (mode === 'role') {
+      if (!parseRoles().length) {
+        showSetupError('배정할 역할·미션을 1개 이상 입력하거나 템플릿을 눌러 채워 주세요.');
+        $('#roleListInput').focus();
         return;
       }
     }
@@ -5286,6 +5893,7 @@
   }
 
   let photoFinishDataUrl = null, photoFinishPending = false;
+  let camDirectorMode = 'all', camDirectorTimer = 0; // 'all' | 'lead' | 'spotlight'
   function exitToSetup() {
     clearTimeout(finishDelayTimer); finishDelayTimer = 0;
     cancelAnimationFrame(rafId); rafId = 0;
@@ -5293,7 +5901,8 @@
     $('#banner').style.opacity = 0;
     $('#countdown').textContent = '';
     stopConfetti(); bgmStop(); holdEnd(); stopSpeak(); releaseWakeLock();
-    setVolPop(false); setSettingsOpen(false); setSeatSheetOpen(false);
+    setVolPop(false); setSettingsOpen(false); setSeatSheetOpen(false); setStatsOpen(false);
+    camDirectorMode = 'all'; camDirectorTimer = 0; syncCamBtn();
     paused = false; pauseDrawn = false; raceRunnerCount = 0; state = 'idle';
     $('#pauseOverlay').classList.remove('show');
     resetDramaUI();
@@ -5311,8 +5920,9 @@
     clearTimeout(bannerTimer); bannerTimer = 0; bannerQueue = []; bannerActive = false; bannerElapsed = 0; bannerCooldown = 0;
     $('#banner').style.opacity = 0;
     $('#countdown').textContent = '';
-    stopConfetti(); stopSetupPreview(); stopSpeak(); setVolPop(false); setSettingsOpen(false); setSeatSheetOpen(false);
+    stopConfetti(); stopSetupPreview(); stopSpeak(); setVolPop(false); setSettingsOpen(false); setSeatSheetOpen(false); setStatsOpen(false);
     resetDramaUI();
+    camDirectorMode = 'all'; camDirectorTimer = 0; syncCamBtn();
     $('#cheerBtn').classList.add('show');
     photoFinishDataUrl = null; photoFinishPending = false;
     lastNames = names.slice(); lastWinners = w; raceMode = m; lastTeamCount = tc;
@@ -5337,6 +5947,7 @@
     else if (m === 'last') $('#hudInfo').innerHTML = `${titlePrefix}꼴찌 <b>${winnerCount}명</b> / ${names.length}명`;
     else if (m === 'team') $('#hudInfo').innerHTML = `${titlePrefix}<b>${teamCount}모둠</b> · ${names.length}명`;
     else if (m === 'seat') $('#hudInfo').innerHTML = `${titlePrefix}자리뽑기 · <b>${names.length}명</b>`;
+    else if (m === 'role') $('#hudInfo').innerHTML = `${titlePrefix}역할 매칭 · <b>${names.length}명</b>`;
     else $('#hudInfo').innerHTML = `${titlePrefix}당첨 <b>${winnerCount}명</b> / ${names.length}명`;
     $('#hudOrder').textContent = '도착: -';
     $('#liveToggleTxt').textContent = `0/${names.length}`;
@@ -5362,7 +5973,7 @@
         magnet: 0, swap: 0, hurdle: 0, hurdleOk: 0, firefly: 0, ice: 0, bell: 0, mop: 0, gateGo: 0, gateStop: 0, crossingHit: 0,
         good: 0, bad: 0, leadTime: 0,
       },
-      _hit: { active: false, x: 0, y: 0, w: 0, h: 0 }, _seat: null,
+      _hit: { active: false, x: 0, y: 0, w: 0, h: 0 }, _seat: null, _role: '',
     }));
     liveSeatState = null;
     if (m === 'seat') initLiveSeatPlan(runners);
@@ -5814,6 +6425,35 @@
     }
     if (fogBlind) fogAlpha = Math.min(0.95, fogAlpha + dt * 1.25);
 
+    // 실시간 카메라 디렉터 (선두 자동 추적 / 랜덤 스포트라이트)
+    if (camDirectorMode !== 'all' && state === 'running' && runners.length) {
+      camDirectorTimer -= dt;
+      if (camDirectorMode === 'lead') {
+        if (camDirectorTimer <= 0 || !focus || focus.done) {
+          let bestR = null;
+          for (let i = 0; i < runners.length; i++) {
+            const r = runners[i];
+            if (!r.done && (!bestR || r.z > bestR.z)) bestR = r;
+          }
+          if (!bestR) bestR = runners[0];
+          if (bestR && bestR !== focus) {
+            setFocus(bestR, false, true);
+            camDirectorTimer = 0.55;
+          } else if (fogBlind && $('#povText')) {
+            $('#povText').textContent = '🌫️ 안개 속 선두 자동 추적';
+          }
+        }
+      } else if (camDirectorMode === 'spotlight') {
+        if (camDirectorTimer <= 0 || !focus || focus.done) {
+          const activeList = runners.filter(r => !r.done);
+          const pool = activeList.length > 1 ? activeList.filter(r => r !== focus) : activeList;
+          const pick = pool.length ? pool[Math.floor(Math.random() * pool.length)] : runners[0];
+          if (pick) setFocus(pick, false, true);
+          camDirectorTimer = 3.5;
+        }
+      }
+    }
+
     let target = clamp(last - 5, lead - 38, lead - 18);
     target = clamp(target, -14, TRACK_LEN - 26);
     let targetX = 0, rate = 3;
@@ -5836,9 +6476,52 @@
     }
   }
 
-  // ====================== 실시간 순위표 ======================
+  // ====================== 실시간 순위표 & 카메라 디렉터 ======================
   const ROW_H = 30;
   let liveRows = new Map(), liveTimer = 0, lastLiveHeight = -1, lastLiveCntTxt = '';
+  const SVG_CAM = '<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>';
+  function syncCamBtn() {
+    const btn = $('#camBtn');
+    if (!btn) return;
+    btn.dataset.cam = camDirectorMode;
+    btn.classList.toggle('active', camDirectorMode !== 'all');
+    btn.innerHTML = camDirectorMode === 'lead' ? '🥇' : camDirectorMode === 'spotlight' ? '🎲' : SVG_CAM;
+    btn.title = camDirectorMode === 'lead' ? '선두 자동 추적 중 (V 눌러 랜덤 전환)'
+      : camDirectorMode === 'spotlight' ? '랜덤 스포트라이트 중 (V 눌러 전체 보기)'
+      : '카메라 시점 전환 (V · 전체/선두/랜덤)';
+  }
+  function setCamDirector(modeName, announce = false) {
+    camDirectorMode = ['all', 'lead', 'spotlight'].includes(modeName) ? modeName : 'all';
+    camDirectorTimer = 0;
+    syncCamBtn();
+    if (camDirectorMode === 'all') {
+      setFocus(null, false, true);
+      if (announce) toast('🎥 전체 트랙 보기');
+    } else if (camDirectorMode === 'lead') {
+      let bestR = null;
+      for (let i = 0; i < runners.length; i++) {
+        const r = runners[i];
+        if (!r.done && (!bestR || r.z > bestR.z)) bestR = r;
+      }
+      if (!bestR && runners.length) bestR = runners[0];
+      if (bestR) setFocus(bestR, false, true);
+      camDirectorTimer = 0.55;
+      if (announce) toast('🥇 선두 자동 추적 카메라 ON');
+    } else {
+      const activeList = runners.filter(r => !r.done);
+      const pick = activeList.length ? activeList[Math.floor(Math.random() * activeList.length)] : runners[0];
+      if (pick) setFocus(pick, false, true);
+      camDirectorTimer = 3.5;
+      if (announce) toast('🎲 랜덤 스포트라이트 카메라 ON');
+    }
+  }
+  function cycleCamDirector() {
+    if ($('#game').style.display !== 'block' || !runners.length) return;
+    const next = camDirectorMode === 'all' ? 'lead' : camDirectorMode === 'lead' ? 'spotlight' : 'all';
+    setCamDirector(next, true);
+  }
+  $('#camBtn').onclick = cycleCamDirector;
+
   function buildLive() {
     const list = $('#liveList'); list.innerHTML = ''; liveRows.clear(); liveTimer = 0; lastLiveHeight = -1; lastLiveCntTxt = '';
     $('#live').classList.toggle('small', W < 700);
@@ -5854,9 +6537,12 @@
         dispName, lastIdx: -1, lastVis: null, lastPctKey: -1, lastRk: '', lastNm: dispName, lastSt: '', lastMask: false, lastFin: false, lastWin: false, lastHl: false,
       });
     });
-    setFocus(null);
+    setFocus(null, false, true);
   }
-  function setFocus(r, eye = false) {
+  function setFocus(r, eye = false, fromDirector = false) {
+    if (!fromDirector && camDirectorMode !== 'all') {
+      camDirectorMode = 'all'; camDirectorTimer = 0; syncCamBtn();
+    }
     focus = r; eyeView = !!r && eye;
     $('#viewAll').style.display = r ? 'block' : 'none';
     $('#liveTip').textContent = !r ? '이름이나 캐릭터를 누르면 따라가요'
@@ -5865,15 +6551,21 @@
     if (r) {
       pill.classList.add('show');
       pill.classList.toggle('eye', eyeView);
-      $('#povText').textContent = (eyeView ? '👁️ ' : '🎥 ') + r.name + (eyeView ? '의 눈 시점' : ' 따라가기');
+      if (fromDirector && camDirectorMode === 'lead') {
+        $('#povText').textContent = fogBlind ? '🌫️ 안개 속 선두 자동 추적' : `🥇 선두 자동 추적 · ${r.name}`;
+      } else if (fromDirector && camDirectorMode === 'spotlight') {
+        $('#povText').textContent = fogBlind ? '🎲 안개 속 랜덤 중계' : `🎲 스포트라이트 · ${r.name}`;
+      } else {
+        $('#povText').textContent = (eyeView ? '👁️ ' : '🎥 ') + r.name + (eyeView ? '의 눈 시점' : ' 따라가기');
+      }
     } else {
       pill.classList.remove('show', 'eye');
     }
     liveRows.forEach((row, key) => { row.el.classList.toggle('focus', key === r && !eyeView); row.el.classList.toggle('eye', key === r && eyeView); });
     updateLive(true);
   }
-  $('#viewAll').onclick = () => setFocus(null);
-  $('#povExitBtn').onclick = () => setFocus(null);
+  $('#viewAll').onclick = () => setCamDirector('all');
+  $('#povExitBtn').onclick = () => setCamDirector('all');
   $('#liveCloseBtn').onclick = () => setLiveOpen(false, true);
   $('#liveToggleBtn').onclick = () => setLiveOpen(!liveOpen, true);
 
@@ -7165,6 +7857,9 @@
 
   window.addEventListener('keydown', e => {
     if (e.code === 'Escape' && !e.repeat) {
+      if ($('#statsSheet').classList.contains('show')) {
+        e.preventDefault(); setStatsOpen(false); return;
+      }
       if ($('#seatSheet').classList.contains('show')) {
         e.preventDefault(); setSeatSheetOpen(false); return;
       }
@@ -7175,6 +7870,17 @@
         e.preventDefault();
         setVolPop(false);
         if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+        return;
+      }
+    }
+    // 설정 화면에서 Ctrl+Enter / Cmd+Enter로 즉시 경주 시작 (명단/제목 입력 중에도 동작)
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && !e.repeat) {
+      if ($('#setup').style.display !== 'none'
+        && !$('#settingsSheet').classList.contains('show')
+        && !$('#seatSheet').classList.contains('show')
+        && !$('#statsSheet').classList.contains('show')) {
+        e.preventDefault();
+        $('#startBtn').click();
         return;
       }
     }
@@ -7191,26 +7897,35 @@
     if ($('#game').style.display !== 'block') return;
     if (e.code === 'Space' && !e.repeat) { e.preventDefault(); holdStart(); }
     else if (e.code === 'KeyC' && !e.repeat) { e.preventDefault(); triggerCheer(); }
+    else if (e.code === 'KeyV' && !e.repeat) { e.preventDefault(); cycleCamDirector(); }
     else if (e.code === 'KeyP' && !e.repeat) { e.preventDefault(); setPaused(!paused); }
     else if (e.code === 'KeyM' && !e.repeat) { e.preventDefault(); setMuted(!muted); }
     else if (e.code === 'KeyF' && !e.repeat) { e.preventDefault(); toggleFullscreen(); }
     else if (e.code === 'Escape' && !e.repeat) {
       e.preventDefault();
       if (paused) setPaused(false);
-      else if (focus) setFocus(null);
+      else if (focus || camDirectorMode !== 'all') setCamDirector('all');
       else setPaused(true);
     }
   });
   window.addEventListener('keyup', e => { if (e.code === 'Space') holdEnd(); });
 
-  // ====================== 결과 연출 · 하이라이트 · 연속 뽑기 ======================
+  // ====================== 결과 연출 · 모둠/역할 인터랙티브 편집 · 하이라이트 ======================
   let confettiRaf = 0, drumTimer = 0, revealTimers = [], activeRevealFinalizer = null;
   let resultFilter = 'all';
+  let lastAwards = [];
+  let lastRoles = []; // [{ idx, role, runner }]
+  let teamSwapSel = null; // { ti, mi }
+  let roleSwapSel = null; // index in lastRoles
 
+  function getTeamLabel(teamNum) {
+    const t = lastTeams.find(x => x.num === teamNum);
+    return t ? t.label : `${teamNum}모둠`;
+  }
   function buildTeams(ranking) {
     const tCnt = clamp(teamCount, 2, ranking.length);
     const teams = Array.from({ length: tCnt }, (_, i) => ({
-      num: i + 1, color: TEAM_COLORS[i % TEAM_COLORS.length], members: [],
+      num: i + 1, label: `${i + 1}모둠`, color: TEAM_COLORS[i % TEAM_COLORS.length], members: [],
     }));
     ranking.forEach((r, i) => {
       let ti;
@@ -7220,10 +7935,216 @@
       } else {
         ti = Math.min(tCnt - 1, Math.floor(i * tCnt / ranking.length));
       }
-      r._team = ti + 1;
-      teams[ti].members.push({ rank: i + 1, name: r.name, color: r.color, time: r.time });
+      teams[ti].members.push({ runner: r, rank: i + 1, name: r.name, color: r.color, time: r.time, leader: false });
+    });
+    // 교사 지정 모둠 기피 규칙 분산 최적화 (모둠 인원수 동일하게 유지)
+    if (teamAvoids.length && teams.length >= 2) {
+      const avMap = new Map();
+      teamAvoids.forEach(([a, b]) => {
+        if (!a || !b || a === b) return;
+        if (!avMap.has(a)) avMap.set(a, new Set());
+        if (!avMap.has(b)) avMap.set(b, new Set());
+        avMap.get(a).add(b); avMap.get(b).add(a);
+      });
+      const countConflicts = () => {
+        let c = 0;
+        teams.forEach(t => {
+          for (let i = 0; i < t.members.length; i++) {
+            const av = avMap.get(t.members[i].name);
+            if (!av) continue;
+            for (let j = i + 1; j < t.members.length; j++) {
+              if (av.has(t.members[j].name)) c++;
+            }
+          }
+        });
+        return c;
+      };
+      let curC = countConflicts();
+      for (let step = 0; step < 60 && curC > 0; step++) {
+        let improved = false;
+        outer: for (let ti = 0; ti < teams.length; ti++) {
+          for (let mi = 0; mi < teams[ti].members.length; mi++) {
+            for (let tj = ti + 1; tj < teams.length; tj++) {
+              for (let mj = 0; mj < teams[tj].members.length; mj++) {
+                const tmp = teams[ti].members[mi];
+                teams[ti].members[mi] = teams[tj].members[mj];
+                teams[tj].members[mj] = tmp;
+                const nextC = countConflicts();
+                if (nextC < curC) { curC = nextC; improved = true; break outer; }
+                teams[tj].members[mj] = teams[ti].members[mi];
+                teams[ti].members[mi] = tmp;
+              }
+            }
+          }
+        }
+        if (!improved) break;
+      }
+    }
+    teams.forEach(t => {
+      t.members.forEach(m => { if (m.runner) m.runner._team = t.num; });
     });
     return teams;
+  }
+
+  function renderTeamResult() {
+    const wrap = $('#teamResultWrap'), tg = $('#teamGrid');
+    if (!lastTeams.length) { wrap.classList.remove('show'); return; }
+    wrap.classList.add('show');
+    const hasCustomName = lastTeams.some(t => t.label !== `${t.num}모둠`);
+    $('#teamResetNamesBtn').style.display = hasCustomName ? '' : 'none';
+    $('#teamEditHint').textContent = teamSwapSel
+      ? '바꿀 대상 학생을 한 번 더 눌러 주세요 (같은 학생 클릭 시 취소)'
+      : '두 학생을 차례로 누르면 모둠 맞교환 · 👑 눌러 모둠장 지정 · 모둠명 클릭해 수정';
+
+    tg.innerHTML = '';
+    lastTeams.forEach((t, ti) => {
+      const box = document.createElement('div');
+      box.className = 'team-box';
+      const head = document.createElement('div');
+      head.className = 'team-head';
+
+      const nameBtn = document.createElement('button');
+      nameBtn.type = 'button';
+      nameBtn.className = 'team-name-btn';
+      nameBtn.title = '클릭해서 모둠 이름 수정';
+      nameBtn.innerHTML = `<span class="dot" style="background:${t.color}"></span><span>${escapeHtml(t.label)}</span><span class="tn-edit">✎</span>`;
+      nameBtn.onclick = () => {
+        const inp = document.createElement('input');
+        inp.type = 'text'; inp.className = 'team-name-input'; inp.maxLength = 16; inp.value = t.label;
+        inp.setAttribute('aria-label', `${t.num}모둠 이름 입력`);
+        const commit = () => {
+          t.label = inp.value.trim() || `${t.num}모둠`;
+          renderTeamResult();
+          renderRankTable();
+        };
+        inp.onblur = commit;
+        inp.onkeydown = ev => {
+          if (ev.key === 'Enter') { ev.preventDefault(); inp.blur(); }
+          else if (ev.key === 'Escape') { inp.value = t.label; inp.blur(); }
+        };
+        nameBtn.replaceWith(inp);
+        inp.focus(); inp.select();
+      };
+
+      const cntSpan = document.createElement('span');
+      cntSpan.style.cssText = 'color:var(--muted);font-size:12px;flex:0 0 auto;';
+      cntSpan.textContent = `${t.members.length}명`;
+      head.append(nameBtn, cntSpan);
+
+      const memWrap = document.createElement('div');
+      memWrap.className = 'team-members';
+      t.members.forEach((m, mi) => {
+        const isSel = teamSwapSel && teamSwapSel.ti === ti && teamSwapSel.mi === mi;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'team-member' + (isSel ? ' selected' : '') + (m.leader ? ' leader' : '');
+        btn.innerHTML = `<span class="dot" style="background:${m.color}"></span><span>${escapeHtml(m.name)}</span>`;
+        const crown = document.createElement('span');
+        crown.className = 'tm-crown';
+        crown.role = 'button';
+        crown.title = m.leader ? '모둠장 해제' : '모둠장으로 지정';
+        crown.textContent = '👑';
+        crown.onclick = ev => {
+          ev.stopPropagation();
+          const next = !m.leader;
+          t.members.forEach(x => { x.leader = false; });
+          m.leader = next;
+          SFX.reveal();
+          renderTeamResult();
+          renderRankTable();
+          toast(next ? `👑 ${t.label} 모둠장: ${m.name}` : `${m.name} 모둠장 지정을 해제했어요`);
+        };
+        btn.appendChild(crown);
+        btn.onclick = () => {
+          if (!teamSwapSel) {
+            teamSwapSel = { ti, mi };
+            renderTeamResult();
+            return;
+          }
+          if (teamSwapSel.ti === ti && teamSwapSel.mi === mi) {
+            teamSwapSel = null;
+            renderTeamResult();
+            return;
+          }
+          const aTeam = lastTeams[teamSwapSel.ti], bTeam = lastTeams[ti];
+          const aMem = aTeam.members[teamSwapSel.mi], bMem = bTeam.members[mi];
+          aTeam.members[teamSwapSel.mi] = bMem;
+          bTeam.members[mi] = aMem;
+          aMem.leader = false; bMem.leader = false;
+          if (aMem.runner) aMem.runner._team = bTeam.num;
+          if (bMem.runner) bMem.runner._team = aTeam.num;
+          teamSwapSel = null;
+          SFX.reveal();
+          renderTeamResult();
+          renderRankTable();
+          toast(`🔄 ${aMem.name} ↔ ${bMem.name} 모둠을 맞바꿨어요`);
+        };
+        memWrap.appendChild(btn);
+      });
+      box.append(head, memWrap);
+      tg.appendChild(box);
+    });
+  }
+  $('#teamRandomLeaderBtn').onclick = () => {
+    if (!lastTeams.length) return;
+    lastTeams.forEach(t => {
+      t.members.forEach(m => { m.leader = false; });
+      if (t.members.length) t.members[Math.floor(Math.random() * t.members.length)].leader = true;
+    });
+    SFX.fanfare();
+    renderTeamResult();
+    renderRankTable();
+    toast('👑 모든 모둠의 모둠장을 랜덤 지정했어요');
+  };
+  $('#teamResetNamesBtn').onclick = () => {
+    lastTeams.forEach(t => { t.label = `${t.num}모둠`; });
+    renderTeamResult();
+    renderRankTable();
+    toast('모둠 이름을 기본값으로 되돌렸어요');
+  };
+
+  function buildRoles(ranking) {
+    const roles = parseRoles();
+    if (!roles.length) return [];
+    const out = [];
+    const limit = roleWrap ? ranking.length : Math.min(ranking.length, roles.length);
+    for (let i = 0; i < limit; i++) {
+      const r = ranking[i];
+      const role = roles[i % roles.length];
+      r._role = role;
+      out.push({ idx: i, role, runner: r });
+    }
+    return out;
+  }
+  function renderRoleResult() {
+    const wrap = $('#roleResultWrap'), grid = $('#roleResultGrid');
+    if (!lastRoles.length) { wrap.classList.remove('show'); return; }
+    wrap.classList.add('show');
+    $('#roleEditHint').textContent = roleSwapSel != null
+      ? '맞바꿀 다른 역할 카드를 눌러 주세요 (같은 카드 클릭 시 취소)'
+      : '두 카드를 차례로 누르면 담당 학생을 맞바꿀 수 있어요';
+    grid.innerHTML = '';
+    lastRoles.forEach((item, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'role-card' + (roleSwapSel === idx ? ' selected' : '');
+      const rk = item.runner.rank || (lastRanking.indexOf(item.runner) + 1);
+      btn.innerHTML = `<div class="rc-top"><span class="rc-role" title="${escapeHtml(item.role)}">${escapeHtml(item.role)}</span><span class="rc-rank">${rk}위</span></div><div class="rc-who"><span class="dot" style="background:${item.runner.color}"></span><span>${escapeHtml(item.runner.name)}</span></div>`;
+      btn.onclick = () => {
+        if (roleSwapSel == null) { roleSwapSel = idx; renderRoleResult(); return; }
+        if (roleSwapSel === idx) { roleSwapSel = null; renderRoleResult(); return; }
+        const a = lastRoles[roleSwapSel], b = lastRoles[idx];
+        const tmpR = a.runner;
+        a.runner = b.runner; b.runner = tmpR;
+        a.runner._role = a.role; b.runner._role = b.role;
+        roleSwapSel = null;
+        SFX.reveal();
+        renderRoleResult();
+        renderRankTable();
+        toast(`🔄 ${a.runner.name} ↔ ${b.runner.name} 역할을 맞바꿨어요`);
+      };
+      grid.appendChild(btn);
+    });
   }
 
   function buildHighlights(ranking) {
@@ -7484,24 +8405,32 @@
     const isLast = raceMode === 'last';
     const isTeam = raceMode === 'team';
     const isSeat = raceMode === 'seat';
+    const isRole = raceMode === 'role';
+    const leaderSet = new Set();
+    if (isTeam) {
+      lastTeams.forEach(t => t.members.forEach(m => { if (m.leader && m.runner) leaderSet.add(m.runner); }));
+    }
     const html = lastRanking.map((r, i) => {
       const rank = i + 1;
       const isPicked = raceMode === 'pick' ? i < winnerCount : isLast ? i >= lastRanking.length - winnerCount : i < 3;
       if (resultFilter === 'highlight' && !isPicked) return '';
-      if (q && !r.name.toLowerCase().includes(q)) return '';
+      if (q && !r.name.toLowerCase().includes(q) && !(isRole && (r._role || '').toLowerCase().includes(q))) return '';
       const cls = [
         'ri',
         raceMode === 'pick' && i < winnerCount ? 'w' : '',
         isLast && i >= lastRanking.length - winnerCount ? 'last-w' : '',
-        !isLast && !isTeam && !isSeat && i < 3 ? 'r' + rank : '',
+        !isLast && !isTeam && !isSeat && !isRole && i < 3 ? 'r' + rank : '',
       ].filter(Boolean).join(' ');
       const st = r.done ? (r.time != null ? r.time.toFixed(2) + '초' : '완주') : Math.round(clamp(r.z / TRACK_LEN, 0, 1) * 100) + '%';
       const tc = isTeam && r._team ? TEAM_COLORS[(r._team - 1) % TEAM_COLORS.length] : '';
+      const teamLbl = isTeam && r._team ? `${getTeamLabel(r._team)}${leaderSet.has(r) ? ' 👑' : ''}` : '';
       const tag = tc
-        ? `<span class="tag" style="background:${tc}24;color:#0f172a;border:1px solid ${tc}66">${r._team}모둠</span>`
+        ? `<span class="tag" style="background:${tc}24;color:#0f172a;border:1px solid ${tc}66">${escapeHtml(teamLbl)}</span>`
         : isSeat && r._seat
           ? `<span class="tag" style="background:var(--sky-soft);color:#0369a1;border:1px solid #bae6fd">${escapeHtml(r._seat.label)}</span>`
-          : '';
+          : isRole && r._role
+            ? `<span class="tag" style="background:var(--sky-soft);color:#0369a1;border:1px solid #bae6fd">${escapeHtml(r._role)}</span>`
+            : '';
       return `<div class="${cls}" style="animation-delay:${Math.min(i, 24) * 0.02}s"><span class="n">${rank}위</span><span class="dot" style="background:${r.color}"></span><span class="nm">${escapeHtml(r.name)}</span>${tag}<span class="s">${st}</span></div>`;
     }).join('');
     tbl.innerHTML = html || '<div style="padding:18px;color:var(--muted);font-size:13px;">검색 결과가 없어요.</div>';
@@ -7553,8 +8482,11 @@
     clearTimeout(finishDelayTimer); finishDelayTimer = 0;
     const wb = $('#winnersBox'), tbl = $('#rankTable'), pod = $('#podium'), tg = $('#teamGrid'), hl = $('#highlights');
     wb.innerHTML = '<div class="drum">두구두구두구…</div>'; wb.style.display = '';
-    tbl.innerHTML = ''; pod.innerHTML = ''; tg.innerHTML = ''; tg.classList.remove('show');
+    tbl.innerHTML = ''; pod.innerHTML = ''; tg.innerHTML = '';
+    $('#teamResultWrap').classList.remove('show');
+    $('#roleResultWrap').classList.remove('show');
     $('#seatResultWrap').classList.remove('show'); $('#seatDraftBar').classList.remove('show');
+    $('#survivalBar').classList.remove('show');
     $('#result').classList.remove('seat-wide');
     hl.innerHTML = ''; hl.classList.remove('show');
     $('#photoFinishBox').classList.remove('show');
@@ -7569,14 +8501,17 @@
     $('#result').style.display = 'flex';
     revealTimers.forEach(clearTimeout); revealTimers = [];
     bgmStop(); holdEnd(); setPaused(false); setVolPop(false); releaseWakeLock();
+    camDirectorMode = 'all'; camDirectorTimer = 0; syncCamBtn();
     $('#skipResultBtn').classList.remove('show');
     $('#cheerBtn').classList.remove('show', 'fever');
     $('#ticker').classList.remove('show');
 
     const ranking = currentOrder();
     lastRanking = ranking; resultTime = new Date();
-    ranking.forEach(r => { r._team = 0; });
+    ranking.forEach(r => { r._team = 0; r._role = ''; });
+    teamSwapSel = null; roleSwapSel = null; lastAwards = [];
     lastTeams = raceMode === 'team' ? buildTeams(ranking) : [];
+    lastRoles = raceMode === 'role' ? buildRoles(ranking) : [];
     lastSeatState = null;
 
     if (raceMode === 'seat') {
@@ -7608,10 +8543,12 @@
       ? `${lastTeams.length}개 모둠 편성 (${ranking.length}명)`
       : raceMode === 'seat'
         ? `${(SEAT_PRESETS[lastSeatState.cfg.preset] || SEAT_PRESETS.pairs).name} 자리배정 (${ranking.length}명)`
-        : picked.length
-          ? picked.map(r => r.name).join(', ')
-          : ranking.slice(0, 3).map((r, i) => `${i + 1}위 ${r.name}`).join(' · ');
-    const roundLabel = raceTitle || ({ pick: '당첨자', order: '순서', last: '꼴찌', team: '모둠', seat: '자리뽑기' }[raceMode]);
+        : raceMode === 'role'
+          ? `역할 ${lastRoles.length}건 매칭 (${ranking.length}명)`
+          : picked.length
+            ? picked.map(r => r.name).join(', ')
+            : ranking.slice(0, 3).map((r, i) => `${i + 1}위 ${r.name}`).join(' · ');
+    const roundLabel = raceTitle || ({ pick: '당첨자', order: '순서', last: '꼴찌', team: '모둠', seat: '자리뽑기', role: '역할 매칭' }[raceMode]);
     sessionHistory.push({
       round: sessionHistory.length + 1,
       mode: raceMode,
@@ -7648,6 +8585,7 @@
       }
 
       const awards = buildHighlights(ranking);
+      lastAwards = awards;
       if (awards.length) {
         hl.innerHTML = awards.map(a => `<span class="hl-chip${a.kind ? ' ' + a.kind : ''}">${escapeHtml(a.text)}</span>`).join('');
         hl.classList.add('show');
@@ -7677,19 +8615,17 @@
         startRace(subNames, nextW, raceMode, nextT);
       };
 
-      const topBtn = $('#survivalTopBtn'), botBtn = $('#survivalBotBtn');
-      if (ranking.length >= 4 && raceMode !== 'seat') {
+      const survBar = $('#survivalBar'), topBtn = $('#survivalTopBtn'), botBtn = $('#survivalBotBtn');
+      if (ranking.length >= 4 && raceMode !== 'seat' && raceMode !== 'role') {
         const topHalf = Math.ceil(ranking.length / 2);
         const botHalf = ranking.length - topHalf;
-        topBtn.style.display = '';
+        survBar.classList.add('show');
         topBtn.textContent = `⚔️ 상위 ${topHalf}명 결승전`;
         topBtn.onclick = () => launchSubset(ranking.slice(0, topHalf).map(r => r.name));
-        botBtn.style.display = '';
         botBtn.textContent = `💀 하위 ${botHalf}명 재경기`;
         botBtn.onclick = () => launchSubset(ranking.slice(-botHalf).map(r => r.name));
       } else {
-        topBtn.style.display = 'none';
-        botBtn.style.display = 'none';
+        survBar.classList.remove('show');
       }
 
       const rerunBtn = $('#rerunRemainingBtn');
@@ -7715,6 +8651,8 @@
         if (topNames) speak(`최종 순위! ${topNames}!`, true);
       } else if (raceMode === 'team') {
         speak(`${lastTeams.length}개 모둠 편성이 완료되었습니다!`, true);
+      } else if (raceMode === 'role') {
+        speak(`${lastRoles.length}개의 역할 매칭이 완료되었습니다!`, true);
       } else if (raceMode === 'seat') {
         if (lastSeatState && lastSeatState.draftQueue.length > 0) {
           const first = lastSeatState.draftQueue[0];
@@ -7768,10 +8706,13 @@
         wb.style.display = 'none';
         $('#resultTitle').textContent = `${titlePrefix}모둠 편성 완료`;
         $('#resultSub').textContent = `참가자 ${ranking.length}명 → ${lastTeams.length}개 모둠 (${teamAssign === 'snake' ? '스네이크 균등' : '순위 순차'})`;
-        tg.innerHTML = lastTeams.map(t =>
-          `<div class="team-box"><div class="team-head"><span style="display:inline-flex;align-items:center;gap:6px;color:var(--text)"><span class="dot" style="background:${t.color}"></span>${t.num}모둠</span><span style="color:var(--muted);font-size:12px;">${t.members.length}명</span></div><div class="team-members">${t.members.map(m => `<span class="team-member"><span class="dot" style="background:${m.color}"></span>${escapeHtml(m.name)}</span>`).join('')}</div></div>`
-        ).join('');
-        tg.classList.add('show');
+        renderTeamResult();
+        renderHighlightsAndTable();
+      } else if (raceMode === 'role') {
+        wb.style.display = 'none';
+        $('#resultTitle').textContent = `${titlePrefix}역할 매칭 완료`;
+        $('#resultSub').textContent = `참가자 ${ranking.length}명 중 ${lastRoles.length}건 배정 완료`;
+        renderRoleResult();
         renderHighlightsAndTable();
       } else if (raceMode === 'seat' && lastSeatState) {
         wb.style.display = 'none';
@@ -7846,15 +8787,18 @@
   const pad2 = n => String(n).padStart(2, '0');
   function resultData() {
     const t = resultTime || new Date();
-    const pick = raceMode === 'pick', last = raceMode === 'last', team = raceMode === 'team', seat = raceMode === 'seat';
+    const pick = raceMode === 'pick', last = raceMode === 'last', team = raceMode === 'team', seat = raceMode === 'seat', role = raceMode === 'role';
     const total = lastRanking.length;
+    const leaderSet = new Set();
+    if (team) lastTeams.forEach(tm => tm.members.forEach(m => { if (m.leader && m.runner) leaderSet.add(m.runner); }));
     const rows = lastRanking.map((r, i) => {
       const rank = i + 1;
       let note = '';
       if (pick) note = i < winnerCount ? '당첨' : '';
       else if (last) note = i >= total - winnerCount ? '꼴찌 당첨' : '';
-      else if (team) note = r._team ? `${r._team}모둠` : '';
+      else if (team) note = r._team ? `${getTeamLabel(r._team)}${leaderSet.has(r) ? ' (모둠장)' : ''}` : '';
       else if (seat) note = r._seat ? r._seat.label : '';
+      else if (role) note = r._role || '';
       else note = i < 3 ? ['1등', '2등', '3등'][i] : '';
       const timeStr = r.time != null ? r.time.toFixed(2) + '초' : `${Math.round(clamp(r.z / TRACK_LEN, 0, 1) * 100)}% (미완주)`;
       return { rank, name: r.name, time: timeStr, note, team: r._team || 0 };
@@ -7865,13 +8809,15 @@
       : last ? `꼴찌 뽑기 (${winnerCount}명)`
       : team ? `모둠 편성 (${lastTeams.length}모둠 · ${teamAssign === 'snake' ? '스네이크' : '순차'})`
       : seat ? `자리뽑기 (${seatMeta ? seatMeta.name : '교실'} · ${seatViewLabel})`
+      : role ? `역할·미션 매칭 (${lastRoles.length}건)`
       : '순서 뽑기 (전체 순위)';
     const title = raceTitle || '달리기 뽑기';
-    const docTitle = raceTitle ? `${raceTitle} - ${seat ? '교실 자리표' : '달리기 뽑기 결과'}` : (seat ? '교실 자리표' : '달리기 뽑기 결과');
+    const suffix = seat ? '교실 자리표' : role ? '역할 배정표' : '달리기 뽑기 결과';
+    const docTitle = raceTitle ? `${raceTitle} - ${suffix}` : suffix;
     const pickedRows = pick ? rows.slice(0, winnerCount) : last ? rows.slice(-winnerCount).reverse() : rows.slice(0, 3);
     return {
-      mode: raceMode, pick, last, team, seat, seatState: seat ? lastSeatState : null,
-      title, docTitle, rows, pickedRows, teams: lastTeams,
+      mode: raceMode, pick, last, team, seat, role, seatState: seat ? lastSeatState : null,
+      title, docTitle, rows, pickedRows, teams: lastTeams, roles: lastRoles, awards: lastAwards.slice(0, 4),
       total, winners: (pick || last) ? winnerCount : 0, modeLabel,
       dateStr: `${t.getFullYear()}-${pad2(t.getMonth() + 1)}-${pad2(t.getDate())} ${pad2(t.getHours())}:${pad2(t.getMinutes())}`,
       fileStamp: `${t.getFullYear()}${pad2(t.getMonth() + 1)}${pad2(t.getDate())}_${pad2(t.getHours())}${pad2(t.getMinutes())}`,
@@ -7880,7 +8826,7 @@
   }
   const fileName = (d, ext) => {
     const safe = (raceTitle || '달리기뽑기').replace(/[\\/:*?"<>|]/g, '').replace(/\s+/g, '_').slice(0, 24) || '달리기뽑기';
-    return `${safe}_${d.seat ? '자리표' : '결과'}_${d.fileStamp}.${ext}`;
+    return `${safe}_${d.seat ? '자리표' : d.role ? '역할표' : '결과'}_${d.fileStamp}.${ext}`;
   };
   const xmlEsc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[c]));
 
@@ -7912,13 +8858,18 @@
     toast(`💾 ${name} 저장됨`);
   }
 
+  function fmtTeamMember(m) { return m.leader ? `👑${m.name}` : m.name; }
   function resultText(d) {
     const lines = [`🏃 ${d.docTitle}`, `모드: ${d.modeLabel}`, `일시: ${d.dateStr}`, `참가자: ${d.total}명`, ''];
     if (d.pick) lines.push(`🎉 당첨자: ${d.pickedRows.map(r => r.name).join(', ')}`, '');
     else if (d.last) lines.push(`💣 꼴찌 당첨: ${d.pickedRows.map(r => r.name).join(', ')}`, '');
     else if (d.team) {
       lines.push('[모둠 편성]');
-      d.teams.forEach(t => lines.push(`${t.num}모둠: ${t.members.map(m => m.name).join(', ')}`));
+      d.teams.forEach(t => lines.push(`${t.label}: ${t.members.map(fmtTeamMember).join(', ')}`));
+      lines.push('');
+    } else if (d.role) {
+      lines.push('[역할 · 미션 매칭]');
+      d.roles.forEach(it => lines.push(`- ${it.role}: ${it.runner.name}`));
       lines.push('');
     } else if (d.seat && d.seatState) {
       const g = buildSeatExportGrid(d.seatState);
@@ -7942,7 +8893,11 @@
     else if (d.last) { lines.push('## 💣 꼴찌 당첨', ''); d.pickedRows.forEach((r, i) => lines.push(`${i + 1}. **${md(r.name)}** (${r.rank}위 · ${r.time})`)); lines.push(''); }
     else if (d.team) {
       lines.push('## 👥 모둠 편성', '');
-      d.teams.forEach(t => lines.push(`- **${t.num}모둠 (${t.members.length}명):** ${t.members.map(m => md(m.name)).join(', ')}`));
+      d.teams.forEach(t => lines.push(`- **${md(t.label)} (${t.members.length}명):** ${t.members.map(m => md(fmtTeamMember(m))).join(', ')}`));
+      lines.push('');
+    } else if (d.role) {
+      lines.push('## 🧹 역할 · 미션 매칭', '', '| 역할 | 담당 학생 |', '|---|---|');
+      d.roles.forEach(it => lines.push(`| ${md(it.role)} | **${md(it.runner.name)}** |`));
       lines.push('');
     } else if (d.seat && d.seatState) {
       const g = buildSeatExportGrid(d.seatState);
@@ -7958,7 +8913,7 @@
       if (g.flip) lines.push('', '> **칠 판 · 교 탁**');
       lines.push('');
     }
-    lines.push('## 전체 순위', '', `| 순위 | 이름 | 기록 | ${d.team ? '모둠' : d.seat ? '자리' : '비고'} |`, '|:---:|---|:---:|:---:|');
+    lines.push('## 전체 순위', '', `| 순위 | 이름 | 기록 | ${d.team ? '모둠' : d.seat ? '자리' : d.role ? '역할' : '비고'} |`, '|:---:|---|:---:|:---:|');
     d.rows.forEach(r => lines.push(`| ${r.rank} | ${md(r.name)} | ${r.time} | ${md(r.note)} |`));
     return lines.join('\n') + '\n';
   }
@@ -8015,11 +8970,15 @@
     add([['모드', 0], [d.modeLabel, 0]]);
     add([['일시', 0], [d.dateStr, 0]]);
     add([['참가자', 0], [`${d.total}명`, 0]]);
-    let colXml = '<col min="1" max="1" width="12" customWidth="1"/><col min="2" max="2" width="32" customWidth="1"/><col min="3" max="3" width="12" customWidth="1"/><col min="4" max="4" width="16" customWidth="1"/>';
+    let colXml = '<col min="1" max="1" width="14" customWidth="1"/><col min="2" max="2" width="32" customWidth="1"/><col min="3" max="3" width="12" customWidth="1"/><col min="4" max="4" width="18" customWidth="1"/>';
     if (d.team) {
       add([]);
       add([['모둠', 2], ['구성원', 2], ['인원', 2]]);
-      d.teams.forEach(t => add([[`${t.num}모둠`, 3], [t.members.map(m => m.name).join(', '), 0], [`${t.members.length}명`, 0]]));
+      d.teams.forEach(t => add([[t.label, 3], [t.members.map(fmtTeamMember).join(', '), 0], [`${t.members.length}명`, 0]]));
+    } else if (d.role) {
+      add([]);
+      add([['역할 · 미션', 2], ['담당 학생', 2]]);
+      d.roles.forEach(it => add([[it.role, 3], [it.runner.name, 0]]));
     } else if (d.seat && d.seatState) {
       const g = buildSeatExportGrid(d.seatState);
       colXml = g.colSlots.map((cs, i) => `<col min="${i + 1}" max="${i + 1}" width="${cs.type === 'aisle' ? 3.5 : 15}" customWidth="1"/>`).join('');
@@ -8034,8 +8993,9 @@
     }
     add([]);
     const headRow = rows.length + 1;
-    add([['순위', 2], ['이름', 2], ['기록', 2], [d.team ? '모둠' : d.seat ? '자리' : '비고', 2]]);
-    d.rows.forEach(r => { const s = (!d.team && !d.seat && r.note) ? 3 : 0; add([[r.rank, s], [r.name, s], [r.time, s], [r.note, s]]); });
+    add([['순위', 2], ['이름', 2], ['기록', 2], [d.team ? '모둠' : d.seat ? '자리' : d.role ? '역할' : '비고', 2]]);
+    d.rows.forEach(r => { const s = (!d.team && !d.seat && !d.role && r.note) ? 3 : 0; add([[r.rank, s], [r.name, s], [r.time, s], [r.note, s]]); });
+    const sheetName = d.seat ? '자리표' : d.role ? '역할표' : '결과';
     const sheet = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols>${colXml}</cols><sheetData>${rows.join('')}</sheetData><autoFilter ref="A${headRow}:D${headRow + d.rows.length}"/></worksheet>`;
     const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
@@ -8046,7 +9006,7 @@
       { name: '_rels/.rels', data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>` },
       { name: 'xl/workbook.xml', data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="${d.seat ? '자리표' : '결과'}" sheetId="1" r:id="rId1"/></sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">'${d.seat ? '자리표' : '결과'}'!$A$${headRow}:$D$${headRow + d.rows.length}</definedName></definedNames></workbook>` },
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="${sheetName}" sheetId="1" r:id="rId1"/></sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">'${sheetName}'!$A$${headRow}:$D$${headRow + d.rows.length}</definedName></definedNames></workbook>` },
       { name: 'xl/_rels/workbook.xml.rels', data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>` },
       { name: 'xl/worksheets/sheet1.xml', data: sheet },
@@ -8071,8 +9031,11 @@
     const body = [para(d.docTitle, 7), para(`모드: ${d.modeLabel}`), para(`일시: ${d.dateStr}`), para(`참가자: ${d.total}명`)];
     if (d.pick) body.push(para(`당첨자: ${d.pickedRows.map(r => r.name).join(', ')}`, 8));
     else if (d.last) body.push(para(`꼴찌 당첨: ${d.pickedRows.map(r => r.name).join(', ')}`, 8));
-    else if (d.team) d.teams.forEach(t => body.push(para(`${t.num}모둠: ${t.members.map(m => m.name).join(', ')}`, 8)));
-    else if (d.seat && d.seatState) {
+    else if (d.team) d.teams.forEach(t => body.push(para(`${t.label}: ${t.members.map(fmtTeamMember).join(', ')}`, 8)));
+    else if (d.role) {
+      const roleTbl = [['역할 · 미션', '담당 학생']].concat(d.roles.map(it => [it.role, it.runner.name]));
+      body.push(para(''), buildTbl(roleTbl, [21260, 21260], 300));
+    } else if (d.seat && d.seatState) {
       const g = buildSeatExportGrid(d.seatState);
       const unitSum = g.colSlots.reduce((acc, cs) => acc + (cs.type === 'aisle' ? 0.32 : 1), 0);
       const seatWidths = g.colSlots.map(cs => Math.max(1200, Math.round(42520 * (cs.type === 'aisle' ? 0.32 : 1) / unitSum)));
@@ -8083,8 +9046,8 @@
       body.push(buildTbl(seatRows, seatWidths, 680, (ri, ci) => seatKinds[ri][ci] === 'seat' ? 4 : seatKinds[ri][ci] === 'empty' ? 3 : 1));
       if (g.flip) body.push(para('【 칠 판 · 교 탁 】', 8));
     }
-    const rankTable = [['순위', '이름', '기록', d.team ? '모둠' : d.seat ? '자리' : '비고']].concat(d.rows.map(r => [r.rank + '위', r.name, r.time, r.note]));
-    body.push(para(''), buildTbl(rankTable, [6000, 18520, 8000, 10000], 282, (ri) => (ri === 0 || (ri > 0 && !d.team && !d.seat && !!d.rows[ri - 1].note)) ? 4 : 3));
+    const rankTable = [['순위', '이름', '기록', d.team ? '모둠' : d.seat ? '자리' : d.role ? '역할' : '비고']].concat(d.rows.map(r => [r.rank + '위', r.name, r.time, r.note]));
+    body.push(para(''), buildTbl(rankTable, [6000, 18520, 8000, 10000], 282, (ri) => (ri === 0 || (ri > 0 && !d.team && !d.seat && !d.role && !!d.rows[ri - 1].note)) ? 4 : 3));
     const section = tpl('secpre') + body.join('') + '</hs:sec>';
     return makeZip([
       { name: 'mimetype', data: 'application/hwp+zip' },
@@ -8205,7 +9168,7 @@
     const CW = 1200, n = d.rows.length, cols = n <= 12 ? 1 : n <= 30 ? 2 : 3, per = Math.ceil(n / cols);
     const m = document.createElement('canvas').getContext('2d');
     let summaryH = 0;
-    const chipPos = [], teamCards = [];
+    const chipPos = [], teamCards = [], roleCards = [];
     const chipTop = 200;
     if (d.team) {
       const teamCols = d.teams.length >= 6 ? 2 : 1;
@@ -8213,9 +9176,9 @@
       const cardW = teamCols === 2 ? (CW - 80 - gapX) / 2 : (CW - 80);
       const lineH = teamCols === 2 ? 22 : 24;
       m.font = `600 ${teamCols === 2 ? 15.5 : 17}px ${FONT}`;
-      const maxTextW = teamCols === 2 ? (cardW - 34) : (cardW - 178);
+      const maxTextW = teamCols === 2 ? (cardW - 34) : (cardW - 196);
       const measured = d.teams.map(t => {
-        const lines = wrapListLines(m, t.members.map(mm => mm.name), maxTextW);
+        const lines = wrapListLines(m, t.members.map(fmtTeamMember), maxTextW);
         const h = teamCols === 2 ? (36 + lines.length * lineH + 10) : Math.max(40, lines.length * lineH + 16);
         return { t, lines, h };
       });
@@ -8232,6 +9195,16 @@
         curY += rowH + gapY;
       }
       summaryH = Math.max(0, curY - chipTop);
+    } else if (d.role) {
+      const rCols = d.roles.length <= 4 ? 2 : 3;
+      const gapX = 14, gapY = 10, cardH = 66;
+      const cardW = (CW - 80 - gapX * (rCols - 1)) / rCols;
+      d.roles.forEach((it, idx) => {
+        const ci = idx % rCols, ri = Math.floor(idx / rCols);
+        roleCards.push({ it, x: 40 + ci * (cardW + gapX), y: chipTop + ri * (cardH + gapY), w: cardW, h: cardH });
+      });
+      const rRows = Math.ceil(d.roles.length / rCols);
+      summaryH = rRows > 0 ? rRows * (cardH + gapY) : 0;
     } else {
       m.font = `800 22px ${FONT}`;
       let cx = 40, lines = 1;
@@ -8245,7 +9218,24 @@
       });
       summaryH = lines * 56;
     }
-    const tableTop = chipTop + summaryH + 26, rowH = 40;
+
+    // 경기 어워드 배지 줄 측정
+    const awardChips = [];
+    let awardsH = 0;
+    const awardsTop = chipTop + summaryH + 10;
+    if (d.awards && d.awards.length) {
+      m.font = `700 15px ${FONT}`;
+      let ax = 40, aLine = 0;
+      d.awards.forEach(a => {
+        const w = m.measureText(a.text).width + 26;
+        if (ax + w > CW - 40 && ax > 40) { ax = 40; aLine++; }
+        awardChips.push({ a, x: ax, line: aLine, w });
+        ax += w + 8;
+      });
+      awardsH = (aLine + 1) * 38 + 10;
+    }
+
+    const tableTop = chipTop + summaryH + awardsH + 26, rowH = 40;
     const CH = tableTop + (per + 1) * rowH + 60;
     const c = document.createElement('canvas'); c.width = CW * 2; c.height = CH * 2;
     const g = c.getContext('2d'); g.scale(2, 2);
@@ -8257,22 +9247,39 @@
     g.font = `900 40px ${FONT}`; g.fillText(`🏃 ${d.docTitle}`, 40, 56);
     g.fillStyle = '#cbd5e1'; g.font = `600 19px ${FONT}`; g.fillText(`${d.modeLabel}  ·  참가자 ${d.total}명  ·  ${d.dateStr}`, 42, 104);
     g.fillStyle = '#1e3a8a'; g.font = `800 20px ${FONT}`;
-    g.fillText(d.pick ? `🎉 당첨자 ${d.winners}명` : d.last ? `💣 꼴찌 당첨 ${d.winners}명` : d.team ? `👥 모둠 편성 (${d.teams.length}모둠)` : '🏆 TOP 3', 40, 172);
+    g.fillText(d.pick ? `🎉 당첨자 ${d.winners}명` : d.last ? `💣 꼴찌 당첨 ${d.winners}명` : d.team ? `👥 모둠 편성 (${d.teams.length}모둠)` : d.role ? `🧹 역할 · 미션 매칭 (${d.roles.length}건)` : '🏆 TOP 3', 40, 172);
     if (d.team) {
       teamCards.forEach(({ t, lines, x, y, w, h, twoCol, lineH }) => {
         g.fillStyle = '#f1f5f9'; rr(g, x, y, w, h, 10); g.fill();
         g.fillStyle = t.color || '#1e3a8a'; rr(g, x, y, 6, h, 4); g.fill();
         if (twoCol) {
           g.fillStyle = '#1e3a8a'; g.font = `800 16px ${FONT}`;
-          g.fillText(`${t.num}모둠 (${t.members.length}명)`, x + 16, y + 20);
+          g.fillText(`${t.label} (${t.members.length}명)`, x + 16, y + 20);
           g.fillStyle = '#111827'; g.font = `600 15.5px ${FONT}`;
           lines.forEach((ln, li) => g.fillText(ln, x + 16, y + 44 + li * lineH));
         } else {
           g.fillStyle = '#1e3a8a'; g.font = `800 17px ${FONT}`;
-          g.fillText(`${t.num}모둠 (${t.members.length}명)`, x + 18, y + 20);
+          let tLbl = `${t.label} (${t.members.length}명)`;
+          if (g.measureText(tLbl).width > 152) {
+            let base = t.label;
+            while (g.measureText(`${base}… (${t.members.length}명)`).width > 152 && base.length > 1) base = base.slice(0, -1);
+            tLbl = `${base}… (${t.members.length}명)`;
+          }
+          g.fillText(tLbl, x + 18, y + 20);
           g.fillStyle = '#111827'; g.font = `600 17px ${FONT}`;
-          lines.forEach((ln, li) => g.fillText(ln, x + 160, y + 20 + li * lineH));
+          lines.forEach((ln, li) => g.fillText(ln, x + 178, y + 20 + li * lineH));
         }
+      });
+    } else if (d.role) {
+      roleCards.forEach(({ it, x, y, w, h }) => {
+        g.fillStyle = '#f8fafc'; g.strokeStyle = '#cbd5e1'; g.lineWidth = 1.5;
+        rr(g, x, y, w, h, 12); g.fill(); g.stroke();
+        g.fillStyle = '#0284c7'; g.font = `800 14px ${FONT}`;
+        let rTxt = it.role;
+        while (g.measureText(rTxt).width > w - 28 && rTxt.length > 1) rTxt = rTxt.slice(0, -1);
+        g.fillText(rTxt === it.role ? rTxt : rTxt + '…', x + 14, y + 21);
+        g.fillStyle = '#0f172a'; g.font = `800 19px ${FONT}`;
+        g.fillText(it.runner.name, x + 14, y + 46);
       });
     } else {
       const chipColor = rank => d.last ? '#ffe4e6' : rank === 1 ? '#ffd54a' : rank === 2 ? '#dfe5ee' : rank === 3 ? '#f4b783' : '#fff1b8';
@@ -8282,23 +9289,32 @@
         g.fillStyle = d.last ? '#9f1239' : '#1f1300'; g.font = `800 22px ${FONT}`; g.fillText(txt, x + 18, y + 23);
       });
     }
+    if (awardChips.length) {
+      awardChips.forEach(({ a, x, line, w }) => {
+        const y = awardsTop + line * 38;
+        g.fillStyle = a.kind === 'gold' ? '#fef3c7' : a.kind === 'hot' ? '#ffe4e6' : '#e0f2fe';
+        rr(g, x, y, w, 30, 15); g.fill();
+        g.fillStyle = a.kind === 'gold' ? '#92400e' : a.kind === 'hot' ? '#be123c' : '#0369a1';
+        g.font = `700 15px ${FONT}`; g.fillText(a.text, x + 13, y + 16);
+      });
+    }
     const colW = (CW - 80 - (cols - 1) * 20) / cols;
     for (let ci = 0; ci < cols; ci++) {
       const x0 = 40 + ci * (colW + 20);
       g.fillStyle = '#e0f2fe'; rr(g, x0, tableTop, colW, rowH - 4, 8); g.fill();
       g.fillStyle = '#0c4a6e'; g.font = `800 17px ${FONT}`;
       g.fillText('순위', x0 + 14, tableTop + 18); g.fillText('이름', x0 + 90, tableTop + 18);
-      g.textAlign = 'right'; g.fillText(d.team ? '기록 · 모둠' : '기록', x0 + colW - 14, tableTop + 18); g.textAlign = 'left';
+      g.textAlign = 'right'; g.fillText(d.team ? '기록 · 모둠' : d.role ? '기록 · 역할' : '기록', x0 + colW - 14, tableTop + 18); g.textAlign = 'left';
       d.rows.slice(ci * per, ci * per + per).forEach((r, i) => {
         const y = tableTop + (i + 1) * rowH;
-        const hlBg = d.last && r.note ? '#ffe4e6' : (!d.team && r.note) ? '#fff4c7' : i % 2 ? '#f8fafc' : '#ffffff';
+        const hlBg = d.last && r.note ? '#ffe4e6' : (!d.team && !d.role && r.note) ? '#fff4c7' : i % 2 ? '#f8fafc' : '#ffffff';
         g.fillStyle = hlBg; rr(g, x0, y, colW, rowH - 4, 8); g.fill();
         g.fillStyle = '#111827'; g.font = `800 17px ${FONT}`; g.fillText(`${d.last ? '' : medal(r.rank)}${r.rank}위`, x0 + 14, y + 18);
         g.textAlign = 'right'; g.fillStyle = '#475569'; g.font = `600 14.5px ${FONT}`;
         const rightTxt = r.time + (r.note ? `  ${r.note}` : '');
         const rightW = g.measureText(rightTxt).width;
         g.fillText(rightTxt, x0 + colW - 14, y + 18); g.textAlign = 'left';
-        g.fillStyle = '#111827'; g.font = `${(!d.team && r.note) ? 800 : 600} 17px ${FONT}`;
+        g.fillStyle = '#111827'; g.font = `${(!d.team && !d.role && r.note) ? 800 : 600} 17px ${FONT}`;
         let nm = r.name; const maxW = Math.max(60, colW - 90 - rightW - 24);
         while (g.measureText(nm).width > maxW && nm.length > 1) nm = nm.slice(0, -1);
         g.fillText(nm === r.name ? nm : nm + '…', x0 + 90, y + 18);
@@ -8369,12 +9385,43 @@
     return new Blob(chunks, { type: 'application/pdf' });
   }
 
+  async function copyResultImage(d) {
+    const cvEl = renderResultCanvas(d);
+    const blob = await new Promise(res => cvEl.toBlob(res, 'image/png'));
+    if (!blob) { toast('이미지를 만들지 못했어요'); return; }
+    if (navigator.clipboard && typeof navigator.clipboard.write === 'function' && typeof ClipboardItem === 'function') {
+      try {
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+        toast('📋 결과 이미지를 복사했어요! 카톡·하이클래스에 바로 붙여넣기 하세요');
+        return;
+      } catch (e) {}
+    }
+    download(blob, fileName(d, 'png'));
+    toast('💾 이미지 클립보드 복사가 제한되어 PNG로 저장했어요');
+  }
+  function printResultSheet(d) {
+    const cvEl = renderResultCanvas(d);
+    const img = $('#printSheetImg');
+    if (!img) { window.print(); return; }
+    let printed = false;
+    const fire = () => {
+      if (printed) return;
+      printed = true;
+      window.print();
+    };
+    img.onload = fire;
+    img.src = cvEl.toDataURL('image/png');
+    if (img.complete) fire();
+  }
+
   $$('#exportBox [data-ex]').forEach(b => b.onclick = () => {
     if (!lastRanking.length) return;
     const d = resultData();
     try {
       switch (b.dataset.ex) {
         case 'copy': copyText(resultText(d)); break;
+        case 'copyimg': copyResultImage(d); break;
+        case 'print': printResultSheet(d); break;
         case 'md': download(new Blob([resultMarkdown(d)], { type: 'text/markdown;charset=utf-8' }), fileName(d, 'md')); break;
         case 'xlsx': download(makeXlsx(d), fileName(d, 'xlsx')); break;
         case 'hwpx': download(makeHwpx(d), fileName(d, 'hwpx')); break;
@@ -8443,11 +9490,21 @@
     namesEl.value = shared.n;
     if (shared.w) $('#winnerCount').value = clamp(Math.floor(shared.w), 1, 60);
     if (shared.tc) $('#teamCount').value = clamp(Math.floor(shared.tc), 2, 20);
+    if (shared.sc && typeof shared.sc === 'object') seatConfig = sanitizeSeatConfig(shared.sc);
+    if (typeof shared.ro === 'string') { roleText = shared.ro; $('#roleListInput').value = roleText; }
+    if (typeof shared.rw !== 'undefined') { roleWrap = !!shared.rw; $('#roleWrapToggle').checked = roleWrap; }
+    if (Array.isArray(shared.tav)) {
+      teamAvoids = shared.tav.filter(p => Array.isArray(p) && p.length === 2 && typeof p[0] === 'string' && typeof p[1] === 'string' && p[0] !== p[1]).slice(0, 30);
+    }
     absentSet.clear();
     predictSet.clear();
     originalRoster = null;
     setModeUI(shared.m || 'pick');
     updateAssignUI(shared.ta || 'snake');
+    if (shared.rl) updateLengthUI(shared.rl);
+    if (shared.ia) updateItemAmountUI(shared.ia);
+    if (shared.is) updateItemStyleUI(shared.is);
+    if (typeof shared.ff !== 'undefined') setFogFinish(!!shared.ff);
     updateThemeUI(shared.th || 'stadium');
     updateSkinUI(shared.sk || 'human');
     updateCount();
@@ -8474,6 +9531,10 @@
       if (typeof saved.autoExcludePicked === 'boolean') $('#autoExcludePicked').checked = saved.autoExcludePicked;
       if (Array.isArray(saved.absentNames)) absentSet = new Set(saved.absentNames.filter(x => typeof x === 'string'));
       if (Array.isArray(saved.predictNames)) predictSet = new Set(saved.predictNames.filter(x => typeof x === 'string').slice(0, 3));
+      if (Array.isArray(saved.teamAvoids)) teamAvoids = saved.teamAvoids.filter(p => Array.isArray(p) && p.length === 2 && typeof p[0] === 'string' && typeof p[1] === 'string' && p[0] !== p[1]).slice(0, 30);
+      if (typeof saved.roleText === 'string') { roleText = saved.roleText; $('#roleListInput').value = roleText; }
+      if (typeof saved.roleWrap === 'boolean') { roleWrap = saved.roleWrap; $('#roleWrapToggle').checked = roleWrap; }
+      setUiTheme(saved.uiTheme || 'light', false);
       setMuted(!!saved.muted, false);
       setBgmEnabled(saved.bgmEnabled !== false, false);
       setBgmVolume(typeof saved.bgmVolume === 'number' ? saved.bgmVolume : 0.55, false);
@@ -8490,6 +9551,7 @@
       teamAssign = saved.teamAssign || 'snake';
       seatConfig = sanitizeSeatConfig(saved.seatConfig);
     } else {
+      setUiTheme('light', false);
       setMuted(false, false);
       setBgmEnabled(true, false);
       setBgmVolume(0.55, false);
